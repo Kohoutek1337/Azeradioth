@@ -115,10 +115,10 @@ In the repository: **Settings → Secrets and variables → Actions**
 |---|---|---|
 | Secret | `CF_API_TOKEN` | token from https://authors.curseforge.com/account/api-tokens |
 | Variable | `CF_PROJECT_ID` | the project id from the CurseForge project page |
-| Variable | `CF_GAME_VERSIONS` | game version id(s), comma separated |
+| Variable (optional) | `CF_GAME_VERSIONS` | game version id(s), comma separated. Leave it out to use the newest WoW Forever version automatically (type 88568; 1.60.1 = id 17053) |
 | Variable (optional) | `CF_RELEASE_TYPE` | `beta` (default), `alpha` or `release` for tag pushes |
 
-To find the game version id, run **Actions → CurseForge game versions** (after setting the token) and look for WoW Forever. Without `CF_API_TOKEN` the release still works, it just skips CurseForge.
+**Actions → CurseForge game versions** lists all ids (after setting the token). Without `CF_API_TOKEN` the release still works, it just skips CurseForge.
 
 ## License
 

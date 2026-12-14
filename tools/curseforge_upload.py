@@ -4,8 +4,9 @@
 Environment:
   CF_API_TOKEN       CurseForge API token (https://authors.curseforge.com/account/api-tokens)
   CF_PROJECT_ID      numeric project id (shown on the project page)
-  CF_GAME_VERSIONS   comma separated game version ids, e.g. "12345"
-                     (run with --list-versions to see them)
+  CF_GAME_VERSIONS   optional: comma separated game version ids, e.g. "17053".
+                     When empty, the newest version of type CF_GAME_VERSION_TYPE is used
+                     (default 88568 = WoW Forever), so new Forever patches need no change.
 Usage:
   curseforge_upload.py <zip> <version> <release|beta|alpha> <notes.md>
   curseforge_upload.py --list-versions [filter]
@@ -27,20 +28,39 @@ def token():
     return t
 
 
-def list_versions(flt):
+FOREVER_TYPE = 88568
+
+
+def fetch_versions():
     req = urllib.request.Request(f"{API}/game/versions", headers={"X-Api-Token": token()})
     with urllib.request.urlopen(req) as r:
-        versions = json.load(r)
-    for v in versions:
+        return json.load(r)
+
+
+def newest_of_type(type_id):
+    def key(v):
+        return tuple(int(p) if p.isdigit() else 0 for p in v["name"].split("."))
+    found = [v for v in fetch_versions() if v["gameVersionTypeID"] == type_id]
+    if not found:
+        sys.exit(f"No CurseForge game version of type {type_id} found")
+    best = max(found, key=key)
+    print(f"Using game version {best['name']} (id {best['id']})")
+    return [best["id"]]
+
+
+def list_versions(flt):
+    for v in fetch_versions():
         if not flt or flt.lower() in v["name"].lower():
             print(f'{v["id"]:>8}  {v["name"]}  (type {v["gameVersionTypeID"]})')
 
 
 def upload(zip_path, version, release_type, notes_path):
     project = os.environ.get("CF_PROJECT_ID")
+    if not project:
+        sys.exit("CF_PROJECT_ID must be set (see README, 'CurseForge setup')")
     game_versions = [int(x) for x in os.environ.get("CF_GAME_VERSIONS", "").replace(" ", "").split(",") if x]
-    if not project or not game_versions:
-        sys.exit("CF_PROJECT_ID and CF_GAME_VERSIONS must be set (see README, 'CurseForge setup')")
+    if not game_versions:
+        game_versions = newest_of_type(int(os.environ.get("CF_GAME_VERSION_TYPE") or FOREVER_TYPE))
     metadata = {
         "changelog": open(notes_path, encoding="utf-8").read(),
         "changelogType": "markdown",
