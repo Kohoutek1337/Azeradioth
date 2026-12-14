@@ -59,6 +59,7 @@ pub fn size_of(value: u16) -> (u16, u16) {
     sizes()[value.min(4095) as usize]
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn value_of(w: u16, h: u16) -> Option<u16> {
     sizes().iter().position(|&s| s == (w, h)).map(|i| i as u16)
 }
@@ -115,6 +116,7 @@ pub fn char_value(c: char) -> u16 {
     }
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn char_of(value: u16) -> Option<char> {
     match value {
         0 => None,
@@ -197,6 +199,7 @@ pub fn crc8(data: &[u8]) -> u8 {
 
 /// Message bytes -> 3-bit cell values (without the two reference cells). Used by tests
 /// and mirrors Strip.lua.
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn encode_message(seq: u8, payload: &[u8]) -> Vec<u8> {
     let mut bytes = vec![payload.len() as u8, seq];
     bytes.extend_from_slice(payload);
