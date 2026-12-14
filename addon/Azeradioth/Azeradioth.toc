@@ -2,7 +2,7 @@
 ## Title: Azeradioth
 ## Notes: Your music inside WoW Forever: Spotify, Apple Music, Amazon Music and more. Now playing, controls, themes, chat, an optional Car Radio. Needs the free Azeradioth Helper for Windows.
 ## Author: Kohoutek1337
-## Version: 0.4.0
+## Version: 0.5.0
 ## SavedVariables: AzeradiothDB
 ## OptionalDeps: Spoken
 ## IconTexture: Interface\AddOns\Azeradioth\Media\logo.tga

@@ -2,31 +2,41 @@
 
 **Your music, right inside WoW Forever.**
 
-See what's playing, with cover, and play, pause, skip, jump and change the volume without ever leaving the game. Keep it as a cozy card, a slim bar, a line of text, or tucked into your chat tabs.
+![The optional Car Radio skin](https://raw.githubusercontent.com/Kohoutek1337/Azeradioth/main/brand/radio_ingame.gif)
+
+See what's playing, with cover, and play, pause, skip, jump and change the volume without ever leaving the game. Spotify, Apple Music, Amazon Music, TIDAL, Deezer, YouTube Music in your browser and more. Keep it as a cozy card, a slim bar, a line of text, tucked into your chat tabs, or as a glowing **Car Radio**.
 
 ## Features
 
 - **Now playing**: title, artist and cover, with an animated "playing" icon.
 - **Controls**: Previous, Play/Pause, Next, Shuffle and Volume, by button, left-click, mouse wheel, key binding or macro.
 - **Progress bar**: click anywhere to jump in the song.
-- **Four layouts**
+- **Five layouts**
   - *Card*: cover, title, artist, progress and buttons
   - *Bar*: one slim line
   - *Text only*: just the song, no frame
   - *Chat tab bar*: buttons and song right next to your chat tabs, no extra window
+  - *Car Radio*: an optional skin with a dot-matrix display (see below)
+- **Car Radio**
+  - Big scrolling title, artist, time and progress on a glowing dot-matrix display, with an RDS line showing your music app and the zone you're in.
+  - A volume knob with an LED ring (scroll or drag), slim transport buttons, six body colors.
+  - Display animations: dolphin, dragon, fishing bobber, campfire, random, or *What you're doing*: campfire while resting, bobber while fishing, dragon in combat, a celebration on level up.
+  - Optional station row that lights up where you are: PvP, Quest, Dungeon, Raid, City, Inn.
+- **TA (traffic announcement)**: your music turns down while the game talks to you (Spoken voice lines, text to speech, talking heads, cinematics) and comes back up afterwards. Other addons can use it: `Azeradioth:Duck("MyAddon", true/false)`.
+- **Any music app**: follows the app that's playing, or the one you choose. Volume control for every app.
 - **13 themes**: Cozy, Azeroth, Parchment, Midnight Glass, Catppuccin Mocha, Rose Pine, Tokyo Night, Dracula, Nord, Elwynn, Minimal, your class color, or your own colors.
 - **WoW fonts**: Friz Quadrata, Arial Narrow, Morpheus or Skurri, any size. Long titles scroll.
 - **Share it**: `/azr np` tells your group or guild what you're listening to.
 - **Songs in chat**: optional "[Azeradioth] Now playing: ..." whenever a new song starts.
 - **Customize everything**: border, scale, width, background opacity, buttons on mouseover, fade until mouseover, hide in combat, hide while nothing plays.
-- **Action bar macros**: drag Play/Pause, Previous, Next, Shuffle, Show/Hide and Share straight from the settings onto your bars.
+- **Action bar macros**: drag Play/Pause, Previous, Next, Shuffle, Show/Hide, Share and Car Radio straight from the settings onto your bars.
 - **In the game menu**: Options > AddOns > Azeradioth, the AddOns button at the minimap, right-click the player or `/azr config`.
 - **Key bindings**: Options > Key Bindings > AddOns > Azeradioth.
 
 ## Requirements
 
 - Windows 10 or 11 (64-bit). macOS and Linux are planned.
-- Spotify Desktop (full support). Play/pause/skip also work with most other music apps.
+- A music app that shows up in Windows' media controls: Spotify Desktop, Apple Music, Amazon Music, TIDAL, Deezer, a browser, and many more.
 - WoW in **windowed** or **borderless fullscreen** mode.
 - The free **Azeradioth Helper** (see below).
 
@@ -43,22 +53,25 @@ It never connects to the internet, needs no Spotify login, does not read or chan
 
 1. Install Azeradioth like any other addon.
 2. Download the helper from the GitHub releases (github.com/Kohoutek1337/Azeradioth/releases) and put `AzeradiothHelper.exe` into `Interface\AddOns\Azeradioth\Helper\`.
-3. Double-click it **once**. It installs itself, starts with Windows from now on and updates itself together with the addon.
-4. Play something in Spotify and start WoW.
+3. Double-click it **once**. It installs itself, starts with Windows from now on, shows a small icon in the tray and updates itself together with the addon.
+4. Play some music and start WoW.
 
 `/azr status` shows whether the helper is connected. Something not working? The helper writes a log to `%LOCALAPPDATA%\Azeradioth\helper.log`.
-To remove the helper: run `AzeradiothHelper.exe --uninstall`.
+To remove the helper: right-click its tray icon > *Uninstall…*.
 
 ## Slash commands
 
 - `/azr` show or hide the player, `/azr config` settings
 - `/azr play | next | prev | shuffle | repeat | vol <0-100>`
 - `/azr np [party | raid | guild | say]` share the song
-- `/azr layout card | bar | text | chat`, `/azr theme <name>`, `/azr macros`
+- `/azr layout card | bar | text | chat | radio`, `/azr theme <name>`, `/azr macros`
+- `/azr radio` Car Radio on/off, `/azr body <color>`, `/azr anim <name>`
+- `/azr player auto | spotify | apple | amazon | tidal | deezer | browser`
+- `/azr ta` TA on/off, `/azr ta test`
 - `/azr announce | lock | unlock | reset | scale <0.5-2> | status | debug`
 
 ## Notice
 
 The helper reads a few screen pixels that the addon draws itself. Blizzard has not approved third-party programs like this one. Use it at your own discretion.
 
-Azeradioth is open source (MIT) and not affiliated with or endorsed by Spotify or Blizzard Entertainment.
+Azeradioth is open source (MIT) and not affiliated with or endorsed by Spotify, Apple, Amazon, TIDAL, Deezer, Pioneer or Blizzard Entertainment. All artwork is original.

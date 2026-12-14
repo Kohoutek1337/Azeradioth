@@ -12,6 +12,7 @@ use std::time::{Duration, Instant};
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HANDLE, HINSTANCE, HWND, LPARAM, LRESULT, POINT, WAIT_OBJECT_0, WPARAM};
 use windows::Win32::Globalization::GetUserDefaultUILanguage;
+use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{
     ShellExecuteW, Shell_NotifyIconW, NIF_ICON, NIF_INFO, NIF_MESSAGE, NIF_TIP, NIIF_USER, NIM_ADD, NIM_DELETE,
@@ -181,7 +182,8 @@ fn balloon(title: &str, text: &str) {
         let b = c.borrow();
         let Some(t) = b.as_ref() else { return };
         let mut d = base_data(t);
-        d.uFlags = NIF_INFO;
+        d.uFlags = NIF_INFO | NIF_ICON;
+        d.hIcon = if t.showing_on { t.icon_on } else { t.icon_off };
         d.dwInfoFlags = NIIF_USER;
         copy_wide(&mut d.szInfoTitle, title);
         copy_wide(&mut d.szInfo, text);
@@ -234,11 +236,14 @@ pub fn wait(quit: HANDLE, ms: u32) -> bool {
     }
 }
 
+/// Open a web page or file with its usual program. ShellExecute wants a single-threaded
+/// COM apartment, so it gets a thread of its own.
 fn open(target: &str) {
     let t = wide(target);
-    unsafe {
+    std::thread::spawn(move || unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
         ShellExecuteW(None, w!("open"), pcwstr(&t), None, None, SW_SHOWNORMAL);
-    }
+    });
 }
 
 fn add(menu: HMENU, flags: windows::Win32::UI::WindowsAndMessaging::MENU_ITEM_FLAGS, id: usize, text: &str) {

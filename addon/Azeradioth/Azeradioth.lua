@@ -1,9 +1,9 @@
--- Azeradioth 0.4.0
+-- Azeradioth 0.5.0
 -- Your music inside WoW Forever. The player, themes, layouts, chat integration and settings.
 -- Talking to the helper lives in Link.lua.
 
 local ADDON_NAME, A = ...
-local VERSION = "0.4.0"
+local VERSION = "0.5.0"
 _G.Azeradioth = A
 
 local ICONS = "Interface\\AddOns\\Azeradioth\\Media\\icons.tga"
@@ -1429,6 +1429,7 @@ ev:SetScript("OnEvent", function(_, event, arg1)
 		local state, s = HelperState()
 		helperOK = state == "ok"
 		poolsOK = helperOK and s.pools ~= false
+		A.helperOK = helperOK
 		ApplyLayout()
 		ApplyPosition()
 		UpdateVisibility()

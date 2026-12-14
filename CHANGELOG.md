@@ -1,5 +1,44 @@
 # Azeradioth Changelog
 
+## 0.5.0 - Radio
+
+**Please close WoW completely before updating** (new addon files are only picked up at a full start). The running helper updates itself.
+
+### Added
+- **Car Radio**, an optional skin (layout "Car Radio", `/azr radio`). Your normal layout stays one click away.
+  - Dot-matrix display: big scrolling title, artist, progress, time, RND/RPT indicators and an RDS line that alternates between your music app and the zone you're in.
+  - **Volume knob** with an LED ring: scroll it, or drag it up and down.
+  - Three slim transport buttons; Play/Pause glows while music plays.
+  - **Six body colors**: midnight, graphite, silver, crimson, emerald, royal.
+  - **Display animations**: dolphin, dragon, fishing bobber, campfire, a random one per song, or **"What you're doing"**: campfire while resting, bobber while fishing, dragon in combat and a celebration on level up.
+  - Optional **station row** (PvP, Quest, Dungeon, Raid, City, Inn) that lights up where you are. Stations with their own playlists follow in 0.6.0.
+- **TA (traffic announcement)**: music turns down while the game talks to you, then comes back up.
+  - Works with **Spoken** voice lines, WoW's text to speech, talking heads and cinematics (each can be switched off).
+  - Adjustable music level, a "Test TA" button and `/azr ta`. The TA light on the radio blinks while it's active.
+  - Other addons can use it too: `Azeradioth:Duck("MyAddon", true / false)`.
+- **Every music app**: Apple Music, Amazon Music, TIDAL, Deezer, browsers and other apps that use Windows' media controls.
+  - The helper follows the app that's playing, or the one you choose: Options > AddOns > Azeradioth > *Music app*, `/azr player <name>`, or the tray menu.
+  - **Volume control for every app** (before: Spotify only).
+  - The app's name is shown in the status line and on the radio.
+- **Tray icon for the helper**: hover it for its status (WoW connected, what plays). Right-click for:
+  - choosing the music app,
+  - Azeradioth on GitHub,
+  - Start with Windows (on/off),
+  - Open log,
+  - Restart, Quit,
+  - Uninstall (asks first; removes the helper, its autostart and its exchange files).
+  - The icon is grey while WoW isn't connected. Menus speak German on German Windows.
+- Key binding and macro for the Car Radio.
+
+### Changed
+- **The volume slider makes sense now**: up is louder, it opens on whichever side of the button has room (above or below) and stays on screen, shows the level as a number, and reacts to the mouse wheel.
+- Volume changes show right away instead of waiting for the music app.
+- The helper puts a lowered volume back when WoW closes.
+
+### Notes
+- The volume of an app can only be read and changed after it has played for a moment (that's when Windows creates its volume entry).
+- Spotify: *Settings > Display > Show desktop overlay when using media keys* has to be on, or Spotify doesn't tell Windows what plays.
+
 ## 0.4.0 - Azeradioth: the new engine
 
 CozyTunes is now **Azeradioth**. Delete the old `CozyTunes` addon folder; the new helper retires the old one by itself.

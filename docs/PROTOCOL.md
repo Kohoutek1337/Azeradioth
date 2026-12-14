@@ -46,8 +46,8 @@ in order.
 
 | # | Field |
 |---|---|
-| 0 | flags: 1 playing, 2 shuffle, 4 music app found, 8 has track, 16/32 repeat (1 track, 2 list), 64 has cover |
-| 1 | volume 0..100, 4095 = unknown |
+| 0 | flags: 1 playing, 2 shuffle, 4 music app found, 8 has track, 16/32 repeat (1 track, 2 list), 64 has cover, 128..896 the chosen player × 128 (0 automatic, 1 Spotify, 2 Apple Music, 3 Amazon Music, 4 TIDAL, 5 Deezer, 6 browser), 1024 ducked (TA) |
+| 1 | volume 0..100 of the music app (its volume before ducking), 4095 = unknown |
 | 2 | position, seconds |
 | 3 | duration, seconds |
 | 4 | timestamp: helper's unix time % 4096 (position was valid then) |
@@ -56,7 +56,7 @@ in order.
 | 7 | cover index, 4095 = none |
 | 8 | checksum: (Σ field_i × (i + 3) for i = 0..7 + nonce × 7) % 4096 |
 
-**Text**: `title`, separator, `artist`, as one char per file starting at `text start`.
+**Text**: `title`, separator, `artist`, separator, `app name` (since 0.5.0), as one char per file starting at `text start`.
 Values: 0 separator; 1..95 = ASCII 32..126 (code − 31); 100..3999 = code point + 100
 for code points below 3900; 4000..4015 = common punctuation (– — ‘ ’ “ ” … • ™ ♪ ★ € ′ ″ ♥ →);
 anything else becomes `?`.
@@ -84,7 +84,10 @@ Payloads (numbers big-endian):
 | 2 command | `2, nonce:2, frame cursor:2, record cursor:2, command:1, argument:2` |
 
 Commands: 1 play/pause, 2 next, 3 previous, 4 seek (argument = seconds), 5 shuffle on/off,
-6 volume (argument = 0..100), 7 repeat (cycle).
+6 volume (argument = 0..100), 7 repeat (cycle), 8 choose the player (argument = player number
+as in the flags; kept by the helper in `player.txt`), 9 duck (argument = music level in percent
+while the game talks, 100 = back to normal; the addon repeats it every 4 s and the helper goes
+back to normal by itself 12 s after the last one).
 
 The addon sends a hello at login and a heartbeat every 20 s, so the helper always knows
 the nonce (new every session) and how far the addon has read.

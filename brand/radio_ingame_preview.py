@@ -65,15 +65,18 @@ def compose(body="midnight", presets=False, volume=0.64, pos=0.45, title="SEAFAR
             cx, cy = ox + (dx + 0.39) * PITCH, oy + (dy + 0.39) * PITCH
             add.alpha_composite(d, (int(cx - ds / 2), int(cy - ds / 2)))
     font = lambda k: ImageFont.truetype(str(MEDIA / "lcd.ttf"), int(round(8 * PITCH * k)))
-    dr = ImageDraw.Draw(add)
-    def text(s, col, dx, dy, k=1):
-        dr.text((ox + dx * PITCH, oy + (dy - k) * PITCH), s, font=font(k), fill=COL[col] + (255,), anchor="la")
-    text(label, 3, 0, 0)
-    text("RND", 2, 66, 0)
-    text("2:14", 2, 120, 0)
+    def text(s, col, dx, dy, k=1, clip=None):
+        layer = Image.new("RGBA", add.size, (0, 0, 0, 0))
+        ImageDraw.Draw(layer).text((ox + dx * PITCH, oy + (dy - k) * PITCH), s, font=font(k), fill=COL[col] + (255,), anchor="la")
+        if clip:
+            layer = layer.crop((0, 0, int(ox + clip * PITCH), add.height))
+        add.alpha_composite(layer, (0, 0))
+    text(label[:12], 3, 0, 0, clip=72)
+    text("RND", 3, 76, 0)
+    text("2:14", 2, 116, 0)
     text("TA", 3, 149, 0)
-    text(title, 3, 63, 12, 2)
-    text(artist, 2, 63, 30)
+    text(title, 3, 63, 12, 2, clip=160)
+    text(artist, 2, 63, 30, clip=160)
     bar = Image.open(MEDIA / "bar.tga").convert("RGBA")
     bw = int((160 - 63) * PITCH)
     bar = bar.resize((bw, int(2 * PITCH)))
