@@ -38,7 +38,16 @@ def volume_knob(c, cx, cy, r, level):
     c.arc(cx + math.cos(a) * (r - 12), cy + math.sin(a) * (r - 12), 3.5, 0, 2 * math.pi)
     c.set_source_rgba(*hexc('3a9bff')); c.fill()
 
-def compact(lv, volume=0.68, presets=True):
+BODIES = {
+    'midnight': ('24304f', '161f36', '0b1022'),
+    'graphite': ('3a3d44', '25272c', '121316'),
+    'silver':   ('a9b1bd', '7c8592', '4d545f'),
+    'crimson':  ('5a1d24', '3b1117', '1d070a'),
+    'emerald':  ('1f4a3c', '133027', '081812'),
+    'royal':    ('3b2a63', '261a44', '120b24'),
+}
+
+def compact(lv, volume=0.68, presets=True, body='midnight'):
     kr = 70
     pad = 14
     side = 64                       # right column for the three buttons
@@ -58,7 +67,7 @@ def compact(lv, volume=0.68, presets=True):
     c.set_source(g); c.fill()
     silhouette(c, kx, ky, kr + 12, bx0, by0, bx1, by1, 34, inset=2)
     g = cairo.LinearGradient(0, 0, 0, H)
-    for p, col in [(0, '24304f'), (0.45, '161f36'), (1, '0b1022')]:
+    for p, col in zip((0, 0.45, 1), BODIES[body]):
         g.add_color_stop_rgba(p, *hexc(col))
     c.set_source(g); c.fill()
     # soft sheen on the upper half
