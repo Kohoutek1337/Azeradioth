@@ -1,8 +1,9 @@
 #include <winver.h>
 1 24 "app.manifest"
+1 ICON "icon.ico"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 0,3,1,0
-PRODUCTVERSION 0,3,1,0
+FILEVERSION 0,4,0,0
+PRODUCTVERSION 0,4,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -10,12 +11,13 @@ BEGIN
   BEGIN
     BLOCK "040904B0"
     BEGIN
-      VALUE "CompanyName", "CozyTunes"
-      VALUE "FileDescription", "CozyTunes Helper for WoW Forever"
-      VALUE "FileVersion", "0.3.1"
-      VALUE "ProductName", "CozyTunes"
-      VALUE "ProductVersion", "0.3.1"
-      VALUE "OriginalFilename", "CozyTunesHelper.exe"
+      VALUE "CompanyName", "Azeradioth"
+      VALUE "FileDescription", "Azeradioth Helper for WoW Forever"
+      VALUE "FileVersion", "0.4.0"
+      VALUE "ProductName", "Azeradioth"
+      VALUE "ProductVersion", "0.4.0"
+      VALUE "OriginalFilename", "AzeradiothHelper.exe"
+      VALUE "LegalCopyright", "MIT License"
     END
   END
   BLOCK "VarFileInfo"
