@@ -97,6 +97,21 @@ jobs:
           gh release create "v$V" dist/*.zip dist/AzeradiothHelper.exe dist/SHA256SUMS.txt \
             --title "Azeradioth $V" --notes-file dist/RELEASE_NOTES.md --target "$GITHUB_SHA" $PRE
 
+      - name: Point the README download at this release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          NOTE=""
+          if [ "$RELEASE_TYPE" != "release" ]; then NOTE=" · $RELEASE_TYPE test version"; fi
+          python3 tools/readme_download.py "$V" "$NOTE"
+          if ! git diff --quiet README.md; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "README: download link for $V" README.md
+            git push origin HEAD:main || echo "::warning::Could not update the README (main moved on)"
+          fi
+
       - name: Upload to CurseForge
         if: env.CF_API_TOKEN != '' && (github.event_name == 'push' || inputs.upload_curseforge)
         run: |

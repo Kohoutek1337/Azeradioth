@@ -4,6 +4,20 @@
 
 Your music inside **WoW Forever**: what's playing, with cover, and play, pause, skip, jump and volume without leaving the game.
 
+## Download
+
+<!-- download:start -->
+**[⬇ Download Azeradioth 0.4.0 (addon + helper)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.4.0/v.0.4.0-Azeradioth-with-Helper.zip)** · alpha test version
+
+[All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)
+<!-- download:end -->
+
+1. Close WoW and unzip into `World of Warcraft\_forever_\Interface\AddOns` (you should end up with `AddOns\Azeradioth\Azeradioth.toc`).
+2. Double-click `AddOns\Azeradioth\Helper\AzeradiothHelper.exe` **once**. If Windows warns you: *More info* → *Run anyway* (see [Security and privacy](#security-and-privacy)).
+3. Start Spotify and WoW (windowed or borderless). If the player asks for it, type `/reload` once.
+
+Coming from CozyTunes? Delete the old `CozyTunes` folder first.
+
 | Part | What it is | Where it comes from |
 |---|---|---|
 | **Addon** (`Azeradioth`) | The in-game player: layouts, themes, chat integration, macros | CurseForge or the GitHub release |
