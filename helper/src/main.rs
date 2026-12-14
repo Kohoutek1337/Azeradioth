@@ -5,6 +5,7 @@
 #[macro_use]
 mod log;
 mod link;
+mod players;
 mod proto;
 #[cfg(windows)]
 mod win;

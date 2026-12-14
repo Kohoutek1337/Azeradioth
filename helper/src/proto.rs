@@ -15,6 +15,7 @@ pub const SENTINEL: (u16, u16) = (1, 2);
 
 pub const MAX_TITLE: usize = 60;
 pub const MAX_ARTIST: usize = 40;
+pub const MAX_APP: usize = 20;
 
 pub mod flags {
     pub const PLAYING: u16 = 1;
@@ -24,6 +25,9 @@ pub mod flags {
     pub const REPEAT_TRACK: u16 = 16;
     pub const REPEAT_LIST: u16 = 32;
     pub const HAS_COVER: u16 = 64;
+    /// Bits 7-9: the chosen player (players::KINDS index).
+    pub const PREF_SHIFT: u16 = 7;
+    pub const DUCKED: u16 = 1024;
 }
 
 pub mod cmd {
@@ -34,6 +38,11 @@ pub mod cmd {
     pub const SHUFFLE: u8 = 5;
     pub const VOLUME: u8 = 6;
     pub const REPEAT: u8 = 7;
+    /// arg: players::KINDS index (0 = automatic)
+    pub const PLAYER: u8 = 8;
+    /// arg: music level in percent while something speaks; 100 = back to normal.
+    /// Expires after a few seconds unless repeated.
+    pub const DUCK: u8 = 9;
 }
 
 /// Value -> picture size. Must match Link.lua.
@@ -140,11 +149,13 @@ fn clip(s: &str, max: usize) -> String {
     }
 }
 
-/// Title, separator, artist as values.
-pub fn text_values(title: &str, artist: &str) -> Vec<u16> {
+/// Title, separator, artist, separator, app name as values.
+pub fn text_values(title: &str, artist: &str, app: &str) -> Vec<u16> {
     let mut v: Vec<u16> = clip(title, MAX_TITLE).chars().map(char_value).collect();
     v.push(0);
     v.extend(clip(artist, MAX_ARTIST).chars().map(char_value));
+    v.push(0);
+    v.extend(clip(app, MAX_APP).chars().map(char_value));
     v
 }
 
@@ -308,15 +319,15 @@ mod tests {
 
     #[test]
     fn text_roundtrip() {
-        let v = text_values("Café del Mar – Ñandú", "Björk");
+        let v = text_values("Café del Mar – Ñandú", "Björk", "Apple Music");
         let s: String = v.iter().map(|&x| char_of(x).unwrap_or('|')).collect();
-        assert_eq!(s, "Café del Mar – Ñandú|Björk");
+        assert_eq!(s, "Café del Mar – Ñandú|Björk|Apple Music");
         assert_eq!(char_of(char_value('😀')), Some('?'));
     }
 
     #[test]
     fn long_text_is_clipped() {
-        let v = text_values(&"x".repeat(200), "y");
+        let v = text_values(&"x".repeat(200), "y", "z");
         assert_eq!(v.iter().position(|&x| x == 0), Some(MAX_TITLE));
     }
 

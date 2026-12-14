@@ -18,11 +18,14 @@ pub struct MediaState {
     pub duration: f64,
     pub title: String,
     pub artist: String,
+    pub app: String, // display name of the music app
+    pub pref: u8,    // the chosen player (players::KINDS index)
+    pub ducked: bool,
 }
 
 impl MediaState {
     pub fn track_key(&self) -> String {
-        format!("{}\u{1}{}", self.title, self.artist)
+        format!("{}\u{1}{}\u{1}{}", self.title, self.artist, self.app)
     }
 }
 
@@ -124,6 +127,7 @@ impl Link {
         let Some(p) = &self.published else { return true };
         if p.track_key() != s.track_key() || p.playing != s.playing || p.shuffle != s.shuffle
             || p.repeat != s.repeat || p.app_found != s.app_found || p.volume != s.volume
+            || p.pref != s.pref || p.ducked != s.ducked
             || (p.duration - s.duration).abs() > 1.5
         {
             return true;
@@ -138,7 +142,8 @@ impl Link {
         if self.records >= proto::RECORDS { return Ok(()); }
         let key = s.track_key();
         if key != self.last_track {
-            let vals = if s.title.is_empty() && s.artist.is_empty() { Vec::new() } else { proto::text_values(&s.title, &s.artist) };
+            let empty = s.title.is_empty() && s.artist.is_empty() && s.app.is_empty();
+            let vals = if empty { Vec::new() } else { proto::text_values(&s.title, &s.artist, &s.app) };
             if self.chars + vals.len() <= proto::CHARS {
                 for (i, v) in vals.iter().enumerate() {
                     write_atomic(&char_path(&self.dir, self.chars + i), &proto::number_tga(*v))?;
@@ -165,6 +170,8 @@ impl Link {
         if s.repeat == 1 { flags |= proto::flags::REPEAT_TRACK; }
         if s.repeat == 2 { flags |= proto::flags::REPEAT_LIST; }
         if self.cover != 4095 { flags |= proto::flags::HAS_COVER; }
+        flags |= ((s.pref as u16) & 7) << proto::flags::PREF_SHIFT;
+        if s.ducked { flags |= proto::flags::DUCKED; }
         let rec = Record {
             flags,
             volume: s.volume.map(|v| v as u16).unwrap_or(4095),
@@ -226,7 +233,8 @@ mod tests {
         let mut link = Link::new(dir.clone());
         assert!(link.on_cursors(Cursors { nonce: 777, frame: 0, record: 0 }));
         let s = MediaState { app_found: true, playing: true, volume: Some(70), position: 12.0,
-            duration: 200.0, title: "Song".into(), artist: "Band".into(), ..Default::default() };
+            duration: 200.0, title: "Song".into(), artist: "Band".into(), app: "Spotify".into(), pref: 1,
+            ..Default::default() };
         assert!(link.differs(&s));
         link.publish(&s, Some(&vec![9u8; (proto::COVER_PX * proto::COVER_PX * 4) as usize])).unwrap();
         assert!(!link.differs(&s));
@@ -241,7 +249,8 @@ mod tests {
         let (start, len) = (f[5] as usize + (f[6] as usize >> 8) * 4096, f[6] as usize & 255);
         let text: String = (start..start + len)
             .map(|i| proto::char_of(read_value(&char_path(&dir, i)).unwrap()).unwrap_or('|')).collect();
-        assert_eq!(text, "Song|Band");
+        assert_eq!(text, "Song|Band|Spotify");
+        assert_eq!((f[0] >> proto::flags::PREF_SHIFT) & 7, 1);
         assert_eq!(f[7], 0);
         assert!(fs::metadata(cover_path(&dir, 0)).unwrap().len() > 1000);
 
