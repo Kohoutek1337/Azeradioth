@@ -1,0 +1,79 @@
+name: Release
+
+# Start it from the Actions tab ("Run workflow"), or push a tag like v0.3.1.
+# The version always comes from the VERSION file.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_type:
+        description: Release type (CurseForge + GitHub pre-release flag)
+        type: choice
+        options: [beta, alpha, release]
+        default: beta
+      upload_curseforge:
+        description: Upload to CurseForge
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+      CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
+      RELEASE_TYPE: ${{ inputs.release_type || vars.CF_RELEASE_TYPE || 'beta' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip lua5.1
+
+      - name: Read version
+        id: v
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Tag must match VERSION
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "${{ steps.v.outputs.version }}" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match VERSION ${{ steps.v.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Lua syntax check
+        run: luac5.1 -p addon/CozyTunes/*.lua
+
+      - name: Build
+        run: bash tools/build.sh
+
+      - name: Build provenance (proves the files were built here from this commit)
+        uses: actions/attest-build-provenance@v2
+        continue-on-error: true
+        with:
+          subject-path: |
+            dist/CozyTunesHelper.exe
+            dist/*.zip
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          PRE=""
+          if [ "$RELEASE_TYPE" != "release" ]; then PRE="--prerelease"; fi
+          gh release create "v$V" dist/*.zip dist/CozyTunesHelper.exe dist/SHA256SUMS.txt \
+            --title "CozyTunes $V" --notes-file dist/RELEASE_NOTES.md --target "$GITHUB_SHA" $PRE
+
+      - name: Upload to CurseForge
+        if: env.CF_API_TOKEN != '' && (github.event_name == 'push' || inputs.upload_curseforge)
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          python3 tools/curseforge_upload.py "dist/v.$V-CozyTunes.zip" "$V" "$RELEASE_TYPE" dist/RELEASE_NOTES.md

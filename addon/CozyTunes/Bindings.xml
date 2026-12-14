@@ -1,0 +1,6 @@
+<Bindings>
+	<Binding name="COZYTUNES_PLAYPAUSE" header="COZYTUNES" category="ADDONS">CozyTunes_Command(1)</Binding>
+	<Binding name="COZYTUNES_NEXT" category="ADDONS">CozyTunes_Command(2)</Binding>
+	<Binding name="COZYTUNES_PREV" category="ADDONS">CozyTunes_Command(3)</Binding>
+	<Binding name="COZYTUNES_TOGGLE" category="ADDONS">CozyTunes_Toggle()</Binding>
+</Bindings>

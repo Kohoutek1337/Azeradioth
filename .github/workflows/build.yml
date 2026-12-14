@@ -1,0 +1,28 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip lua5.1
+
+      - name: Lua syntax check
+        run: luac5.1 -p addon/CozyTunes/*.lua
+
+      - name: Build helper and ZIPs
+        run: bash tools/build.sh
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: CozyTunes-build-${{ github.sha }}
+          path: dist/
