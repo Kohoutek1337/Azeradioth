@@ -58,7 +58,8 @@ in order.
 
 **Text**: `title`, separator, `artist`, as one char per file starting at `text start`.
 Values: 0 separator; 1..95 = ASCII 32..126 (code − 31); 100..3999 = code point + 100
-for code points below 3900; anything else becomes `?`.
+for code points below 3900; 4000..4015 = common punctuation (– — ‘ ’ “ ” … • ™ ♪ ★ € ′ ″ ♥ →);
+anything else becomes `?`.
 
 The helper always writes text and cover **before** the record, and the record **before**
 the frames that point to it. It keeps a band of frames ahead of the addon's position

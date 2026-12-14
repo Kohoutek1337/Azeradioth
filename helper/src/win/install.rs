@@ -2,7 +2,6 @@
 //! and retire the older CozyTunes helper.
 
 use super::util::{pcwstr, wide};
-use crate::log;
 use crate::log::data_dir;
 use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};

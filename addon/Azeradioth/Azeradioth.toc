@@ -1,0 +1,13 @@
+## Interface: 16001
+## Title: Azeradioth
+## Notes: Your music inside WoW Forever: now playing, cover, controls, themes, chat integration. Needs the free Azeradioth Helper for Windows.
+## Author: Kohoutek1337
+## Version: 0.4.0
+## SavedVariables: AzeradiothDB
+## IconTexture: Interface\AddOns\Azeradioth\Media\logo.tga
+## AddonCompartmentFunc: Azeradioth_OpenSettings
+## X-License: MIT
+
+HelperStatus.lua
+Link.lua
+Azeradioth.lua

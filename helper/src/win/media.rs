@@ -2,7 +2,6 @@
 
 use super::audio::AppVolume;
 use crate::link::MediaState;
-use crate::log;
 use crate::proto::{self, cmd};
 use windows::core::Interface;
 use windows::Graphics::Imaging::{

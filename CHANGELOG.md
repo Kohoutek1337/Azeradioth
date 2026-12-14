@@ -1,4 +1,35 @@
-# CozyTunes Changelog
+# Azeradioth Changelog
+
+## 0.4.0 - Azeradioth: the new engine
+
+CozyTunes is now **Azeradioth**. Delete the old `CozyTunes` addon folder; the new helper retires the old one by itself.
+
+### Added
+- **Cover art** next to the song.
+- **Progress bar**: click it to jump anywhere in the song. Optional time display.
+- **Shuffle** and **volume** buttons (volume: click for a slider, or use the mouse wheel on the speaker).
+- **Repeat** via `/azr repeat` and key bindings for shuffle and volume up/down.
+- **Real text**: titles and artists are now proper WoW text, in WoW's own fonts (Friz Quadrata, Arial Narrow, Morpheus, Skurri) and any size.
+- **Share what you listen to**: `/azr np` posts "Now playing: Title - Artist" to your group, raid, guild or say.
+- **Long titles scroll** instead of being cut off.
+- **Animated "playing" bars** drawn in game.
+- **Class color** theme.
+- **Hide while nothing plays** option.
+- New macros: Shuffle and Share the song.
+
+### Changed
+- **No more freezing**: a new connection between helper and addon (each file is used once per session), so the player keeps updating however long you play.
+- The helper is rewritten in Rust and reads your music app through Windows' media controls: it works with Spotify and, for play/pause/skip, with most other players.
+- WoW Forever's window is found directly (no more guessing by title).
+- Chat announcements are now real chat text.
+- Slash command is now `/azr` (or `/azeradioth`).
+
+### Notes
+- The helper creates its connection files the first time WoW starts with it; if the player says so, type `/reload` once.
+
+---
+
+*Versions below were released as CozyTunes.*
 
 ## 0.3.1
 

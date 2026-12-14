@@ -6,7 +6,6 @@ pub mod util;
 pub mod wow;
 
 use crate::link::{self, Link};
-use crate::log;
 use crate::proto::{self, Request};
 use std::path::Path;
 use std::time::{Duration, Instant};

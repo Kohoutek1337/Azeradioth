@@ -1,6 +1,6 @@
 name: Release
 
-# Start it from the Actions tab ("Run workflow"), or push a tag like v0.3.1.
+# Start it from the Actions tab ("Run workflow"), or push a tag like v0.4.0.
 # The version always comes from the VERSION file.
 on:
   push:
@@ -23,7 +23,27 @@ permissions:
   attestations: write
 
 jobs:
+  helper:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: helper
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set version
+        run: python tools/set_version.py
+        working-directory: .
+      - name: Test and build
+        run: |
+          cargo test --release
+          cargo build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: helper
+          path: helper/target/release/AzeradiothHelper.exe
+
   release:
+    needs: helper
     runs-on: ubuntu-latest
     env:
       CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
@@ -32,9 +52,10 @@ jobs:
       RELEASE_TYPE: ${{ inputs.release_type || vars.CF_RELEASE_TYPE || 'beta' }}
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install tools
-        run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64 zip lua5.1
+      - uses: actions/download-artifact@v4
+        with:
+          name: helper
+          path: build-helper
 
       - name: Read version
         id: v
@@ -48,18 +69,22 @@ jobs:
             exit 1
           fi
 
-      - name: Lua syntax check
-        run: luac5.1 -p addon/CozyTunes/*.lua
+      - name: Addon checks
+        run: |
+          sudo apt-get update && sudo apt-get install -y lua5.1
+          luac5.1 -p addon/Azeradioth/*.lua
+          pip install lupa
+          python3 tools/test_addon.py
 
-      - name: Build
-        run: bash tools/build.sh
+      - name: Package
+        run: python3 tools/package.py build-helper/AzeradiothHelper.exe
 
       - name: Build provenance (proves the files were built here from this commit)
         uses: actions/attest-build-provenance@v2
         continue-on-error: true
         with:
           subject-path: |
-            dist/CozyTunesHelper.exe
+            dist/AzeradiothHelper.exe
             dist/*.zip
 
       - name: GitHub release
@@ -69,11 +94,11 @@ jobs:
           V="${{ steps.v.outputs.version }}"
           PRE=""
           if [ "$RELEASE_TYPE" != "release" ]; then PRE="--prerelease"; fi
-          gh release create "v$V" dist/*.zip dist/CozyTunesHelper.exe dist/SHA256SUMS.txt \
-            --title "CozyTunes $V" --notes-file dist/RELEASE_NOTES.md --target "$GITHUB_SHA" $PRE
+          gh release create "v$V" dist/*.zip dist/AzeradiothHelper.exe dist/SHA256SUMS.txt \
+            --title "Azeradioth $V" --notes-file dist/RELEASE_NOTES.md --target "$GITHUB_SHA" $PRE
 
       - name: Upload to CurseForge
         if: env.CF_API_TOKEN != '' && (github.event_name == 'push' || inputs.upload_curseforge)
         run: |
           V="${{ steps.v.outputs.version }}"
-          python3 tools/curseforge_upload.py "dist/v.$V-CozyTunes.zip" "$V" "$RELEASE_TYPE" dist/RELEASE_NOTES.md
+          python3 tools/curseforge_upload.py "dist/v.$V-Azeradioth.zip" "$V" "$RELEASE_TYPE" dist/RELEASE_NOTES.md

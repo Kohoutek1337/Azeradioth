@@ -1,7 +1,6 @@
 //! Finding the WoW Forever window and the Azeradioth addon folder.
 
 use super::util::{from_wide, process_path, window_pid};
-use crate::log;
 use crate::log::data_dir;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};

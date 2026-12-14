@@ -1,125 +1,112 @@
-# CozyTunes
+<p align="center"><img src="brand/azeradioth-icon-400.png" width="140" alt="Azeradioth"></p>
 
-Spotify inside **WoW Forever**: see what's playing and play, pause or skip without leaving the game.
+# Azeradioth
 
-CozyTunes has two parts:
+Your music inside **WoW Forever**: what's playing, with cover, and play, pause, skip, jump and volume without leaving the game.
 
 | Part | What it is | Where it comes from |
 |---|---|---|
-| **Addon** (`CozyTunes`) | The in-game player: layouts, themes, chat integration, macros | CurseForge or the GitHub release |
-| **Helper** (`CozyTunesHelper.exe`) | A 95 KB Windows program that connects WoW and Spotify | GitHub release only (CurseForge does not allow programs) |
+| **Addon** (`Azeradioth`) | The in-game player: layouts, themes, chat integration, macros | CurseForge or the GitHub release |
+| **Helper** (`AzeradiothHelper.exe`) | A small Windows program (Rust) that connects WoW and your music app | GitHub release only (CurseForge does not allow programs) |
 
 ## How it works
 
-WoW addons run in a sandbox: they cannot reach the internet, other programs or files at runtime. CozyTunes uses two channels that need no access to the game itself.
+WoW addons run in a sandbox: no internet, no other programs, no files at runtime except their own. Azeradioth uses two one-way channels that need no access to the game itself. The full specification is in [docs/PROTOCOL.md](docs/PROTOCOL.md).
 
 ```
- Spotify Desktop                 CozyTunes Helper                    WoW Forever + addon
- ───────────────                 ────────────────                    ───────────────────
- window title     ──reads──▶    renders images        ──writes──▶   Media\np_XX.tga  ──▶ player shows them
- "Artist - Title"               (white text + icons)                 (one file per second, 60 slots)
+ Music app                    Azeradioth Helper                      WoW Forever + addon
+ ---------                    -----------------                      -------------------
+ Windows media   --reads-->  writes one-shot files    --files-->     Live\f*, r*, c*, cv*
+ controls (GSMTC)            (numbers as picture sizes,              read once each:
+                             text, cover)                            state, title, artist, cover
 
- play / pause /   ◀──media──    reads 18x3 pixels     ◀──screen──   tiny dark mark in the bottom-left
- next / previous    command      while WoW is active                  corner, shown only after a click
+ play, pause,    <---------  reads a few dark pixels  <--screen--    tiny strip in the bottom-left
+ skip, seek...               while WoW is active                     corner for 0.2 s per message
 ```
 
-**Spotify → WoW (images)**
-- The helper reads the current song from Spotify's window title.
-- Once per second it writes an image into the addon's `Media` folder. The image holds the title and artist as white text plus a few icons; the addon colors, crops and arranges them (themes, layouts).
-- The addon shows the file that belongs to the current second (`np_<unix time % 60>.tga`). Rotating through 60 files keeps WoW's texture cache from showing old images. Files are only rewritten when their content changes.
-- **Size channel**: the addon can't read pixels, but it can read an image's size. Two tiny empty images per second (`ia_XX`, `ib_XX`) encode the width of the song text and a track counter. That is how the addon notices a new song and can announce it in chat.
-- **Chat lines**: for each new song the helper writes `chat_NN.tga`, the song in WoW's chat font with a chat-style shadow, which the addon embeds in a chat message.
+**Helper to addon: one-shot files.**
+- WoW reads every file once and keeps it until `/reload`, so the helper keeps pools of placeholder files in `Interface\AddOns\Azeradioth\Live\` and fills each one just before the addon reads it, once.
+- The addon can't read pixels, but it can read an image's size: an empty picture of `w x h` pixels carries a number. Text travels one character per file, the cover as a 128 x 128 picture.
+- The addon reads a small "frame" file every 1.5 s (faster right after a click). A frame says how many state records exist; new records hold play state, position, length, volume, and where the title, artist and cover are.
+- Records carry a checksum with a session number (new at every `/reload`), so leftovers from older sessions are ignored.
 
-**WoW → Spotify (pixel mark)**
-- When you press a button, the addon shows a tiny mark (6 cells of 3x3 pixels, very dark grays) in the exact bottom-left corner of the game image for about a third of a second.
-- Two cells are reference shades; the others carry the command, a sequence number and a checksum, one bit per color channel. Reading relative to the references makes it independent of gamma or brightness settings.
-- The helper reads only these few pixels, and only while WoW is the active window. It then sends the command to Spotify (`WM_APPCOMMAND`), or presses the media keys if Spotify isn't found.
-
-**Status**: the helper writes `HelperStatus.lua` (version, heartbeat). WoW reads it at login and `/reload`, so the addon knows whether the helper is installed.
+**Addon to helper: the pixel strip.**
+- When you press a button, the addon shows a short row of 3 x 3 pixel cells in the exact bottom-left corner of the game image for 0.2 s. The cells are very dark grays; two of them are reference shades, so gamma and brightness settings don't matter.
+- The message carries the command (play/pause, next, previous, seek, shuffle, volume, repeat), a session number and how far the addon has read, plus a checksum.
+- The helper reads only this strip, only while WoW is the active window, and passes the command to the music app.
 
 ## Security and privacy
 
 The helper:
 - never connects to the internet and needs no Spotify login,
-- does not read or modify game memory and does not inject anything into WoW,
-- does not automate anything in the game: it only reacts to clicks on the CozyTunes buttons,
-- reads only Spotify's window title and an 18x3 pixel area in the corner of the WoW window,
-- writes only inside `Interface\AddOns\CozyTunes` and `%LOCALAPPDATA%\CozyTunes` (copy of itself, `helper.log`, `addon_path.txt`),
-- adds one autostart entry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\CozyTunesHelper`.
+- does not read or modify game memory, inject anything or send keys to WoW,
+- does not automate anything in the game: it only reacts to clicks on Azeradioth's own buttons,
+- reads the song from Windows' media controls, the volume of the Spotify app, and the pixel strip,
+- writes only inside `Interface\AddOns\Azeradioth` and `%LOCALAPPDATA%\Azeradioth`,
+- adds one autostart entry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AzeradiothHelper`.
 
-Every release is built by GitHub Actions from the code in this repository. `SHA256SUMS.txt` lists the checksums, and the build provenance attestation proves which commit a file was built from:
+Every release is built by GitHub Actions from this repository. `SHA256SUMS.txt` lists the checksums, and the build provenance proves which commit a file came from:
 
 ```
-gh attestation verify CozyTunesHelper.exe --repo Kohoutek1337/CozyTunes
+gh attestation verify AzeradiothHelper.exe --repo Kohoutek1337/Azeradioth
 ```
 
 **Blizzard's rules**: Blizzard has not approved third-party programs like this one. The helper reads screen pixels the addon draws itself and does not interact with the game, but use it at your own discretion.
 
 ## Install
 
-1. Install the addon (CurseForge, or unzip `v.X.Y.Z-CozyTunes-with-Helper.zip` into `_forever_\Interface\AddOns`).
-2. Put `CozyTunesHelper.exe` into `Interface\AddOns\CozyTunes\Helper\` (already there with the *with-Helper* ZIP).
-3. Double-click it **once**. It copies itself to `%LOCALAPPDATA%\CozyTunes`, starts with Windows from now on and sleeps until WoW runs.
-4. Play something in Spotify Desktop, start WoW (windowed or borderless fullscreen), `/reload`.
+1. Install the addon (CurseForge, or unzip `v.X.Y.Z-Azeradioth-with-Helper.zip` into `_forever_\Interface\AddOns`).
+2. Put `AzeradiothHelper.exe` into `Interface\AddOns\Azeradioth\Helper\` (already there in the *with-Helper* ZIP).
+3. Double-click it **once**. It copies itself to `%LOCALAPPDATA%\Azeradioth`, starts with Windows and sleeps until WoW runs.
+4. Play something in Spotify and start WoW (windowed or borderless fullscreen).
 
-**Updates**: when the addon folder contains a newer helper (`Helper\version.txt`), the running helper hands over to it automatically the next time WoW starts.
-
-**Uninstall**: `CozyTunesHelper.exe --uninstall`, then delete the addon.
+**Updates**: when the addon folder holds a newer helper (`Helper\version.txt`), the running helper hands over to it the next time WoW starts.
+**Uninstall**: `AzeradiothHelper.exe --uninstall`, then delete the addon.
+**Coming from CozyTunes**: delete the `CozyTunes` addon folder; the new helper stops and removes the old one.
 
 ## Troubleshooting
 
 | Symptom | Check |
 |---|---|
-| "Waiting for the Helper" / "Helper not found" | Is `CozyTunesHelper.exe` running (Task Manager)? Run it once from the addon folder, then `/reload`. |
-| "Spotify is not running" | Spotify **Desktop** must run (not the web player). |
+| "Helper not running" | Is `AzeradiothHelper.exe` running (Task Manager)? Run it once from the addon folder, then `/reload`. |
+| "Helper is preparing its files" | First start after installing or updating: wait a moment, then `/reload`. |
+| "No music app found" | Start Spotify Desktop (or another player that shows in Windows' media controls). |
 | Buttons don't react | WoW must be the active window and run windowed or borderless. |
-| No "Now playing" in chat | Turn it on (`/ctunes announce`) and send the output of `/ctunes debug`. |
-| Anything else | `%LOCALAPPDATA%\CozyTunes\helper.log` |
+| Anything else | `/azr debug`, `/azr status` and `%LOCALAPPDATA%\Azeradioth\helper.log` |
 
 ## Development
 
 ```
-tools/build.sh             build helper + both ZIPs into dist/ (needs mingw-w64, zip, python3)
-tools/set_version.py X.Y.Z set the version everywhere (VERSION file is the source)
-tools/placeholders.py      empty image slots (generated at build time)
-tools/curseforge_upload.py CurseForge upload / --list-versions
-```
-
-Repository layout:
-
-```
-addon/CozyTunes/   addon source (Lua, TOC, bindings, static media)
-helper/            helper source (C, Windows API, no dependencies)
-tools/             build and release scripts
-.github/workflows/ CI: build on every push, release on demand
-CHANGELOG.md       English changelog, one "## X.Y.Z" section per version
-DESCRIPTION.md     CurseForge project description
-VERSION            the current version
+helper/                 the helper (Rust). `cargo test` runs the protocol tests on any OS;
+                        the program itself builds on Windows (CI).
+addon/Azeradioth/       the addon (Lua): Link.lua = protocol, Azeradioth.lua = player + settings
+tools/test_addon.py     end-to-end test of the addon against a WoW stand-in and a simulated helper
+tools/package.py        builds both ZIPs, checksums and release notes into dist/
+tools/set_version.py    writes VERSION into every file that carries it
+tools/curseforge_upload.py
+docs/PROTOCOL.md        the link protocol
+brand/                  icon and its generator
 ```
 
 ## Releasing
 
 1. Put the new version into `VERSION` and add a `## X.Y.Z` section at the top of `CHANGELOG.md`.
-2. Commit and push to `main`. The **Build** workflow checks and builds it; the result is attached to the run as an artifact.
-3. **Actions → Release → Run workflow**, choose *beta*, *alpha* or *release*.
-   - Builds everything, creates the GitHub release `vX.Y.Z` with both ZIPs, the helper, checksums and provenance.
-   - Uploads `v.X.Y.Z-CozyTunes.zip` (without the .exe) to CurseForge, if configured.
-
-Pushing a tag `vX.Y.Z` does the same (release type from the `CF_RELEASE_TYPE` variable, default *beta*).
+2. Commit and push to `main`. **Build** tests the addon and the helper and packages everything (download it from the run).
+3. **Actions > Release > Run workflow**, choose *beta*, *alpha* or *release*. It builds the helper, creates the GitHub release `vX.Y.Z` with both ZIPs, the helper, checksums and provenance, and uploads `v.X.Y.Z-Azeradioth.zip` (without the .exe) to CurseForge.
 
 ### CurseForge setup (once)
 
-In the repository: **Settings → Secrets and variables → Actions**
+**Settings > Secrets and variables > Actions**
 
 | Kind | Name | Value |
 |---|---|---|
 | Secret | `CF_API_TOKEN` | token from https://authors.curseforge.com/account/api-tokens |
-| Variable | `CF_PROJECT_ID` | the project id from the CurseForge project page |
-| Variable (optional) | `CF_GAME_VERSIONS` | game version id(s), comma separated. Leave it out to use the newest WoW Forever version automatically (type 88568; 1.60.1 = id 17053) |
+| Variable | `CF_PROJECT_ID` | `1874586` |
+| Variable (optional) | `CF_GAME_VERSIONS` | game version ids; without it the newest WoW Forever version is used (type 88568; 1.60.1 = 17053) |
 | Variable (optional) | `CF_RELEASE_TYPE` | `beta` (default), `alpha` or `release` for tag pushes |
 
-**Actions → CurseForge game versions** lists all ids (after setting the token). Without `CF_API_TOKEN` the release still works, it just skips CurseForge.
+**Actions > CurseForge game versions** lists all ids.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Not affiliated with Spotify or Blizzard Entertainment.

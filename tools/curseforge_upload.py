@@ -64,7 +64,7 @@ def upload(zip_path, version, release_type, notes_path):
     metadata = {
         "changelog": open(notes_path, encoding="utf-8").read(),
         "changelogType": "markdown",
-        "displayName": f"CozyTunes {version}",
+        "displayName": f"Azeradioth {version}",
         "gameVersions": game_versions,
         "releaseType": release_type,
     }

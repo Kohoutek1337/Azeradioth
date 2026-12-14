@@ -1,0 +1,9 @@
+<Bindings>
+	<Binding name="AZERADIOTH_PLAYPAUSE" header="AZERADIOTH" category="ADDONS">Azeradioth_Command(1)</Binding>
+	<Binding name="AZERADIOTH_NEXT" category="ADDONS">Azeradioth_Command(2)</Binding>
+	<Binding name="AZERADIOTH_PREV" category="ADDONS">Azeradioth_Command(3)</Binding>
+	<Binding name="AZERADIOTH_SHUFFLE" category="ADDONS">Azeradioth_Command(5)</Binding>
+	<Binding name="AZERADIOTH_VOLUP" category="ADDONS">Azeradioth_Volume(5)</Binding>
+	<Binding name="AZERADIOTH_VOLDOWN" category="ADDONS">Azeradioth_Volume(-5)</Binding>
+	<Binding name="AZERADIOTH_TOGGLE" category="ADDONS">Azeradioth_Toggle()</Binding>
+</Bindings>
