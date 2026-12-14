@@ -50,7 +50,7 @@ The helper:
 Every release is built by GitHub Actions from the code in this repository. `SHA256SUMS.txt` lists the checksums, and the build provenance attestation proves which commit a file was built from:
 
 ```
-gh attestation verify CozyTunesHelper.exe --repo <owner>/CozyTunes
+gh attestation verify CozyTunesHelper.exe --repo Kohoutek1337/CozyTunes
 ```
 
 **Blizzard's rules**: Blizzard has not approved third-party programs like this one. The helper reads screen pixels the addon draws itself and does not interact with the game, but use it at your own discretion.
@@ -119,3 +119,7 @@ In the repository: **Settings → Secrets and variables → Actions**
 | Variable (optional) | `CF_RELEASE_TYPE` | `beta` (default), `alpha` or `release` for tag pushes |
 
 To find the game version id, run **Actions → CurseForge game versions** (after setting the token) and look for WoW Forever. Without `CF_API_TOKEN` the release still works, it just skips CurseForge.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
