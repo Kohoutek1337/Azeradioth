@@ -98,13 +98,23 @@ function A:Volume()
 end
 
 -- Set the volume; while dragging, sends at most 4 times a second (final = always send).
-local volSentAt = 0
+local volSentAt, volSent, volTrailing = 0, nil, false
+local function SendVolume()
+	volSentAt, volSent = GetTime(), pendingVol
+	A:Send(A.CMD.VOLUME, pendingVol)
+end
 function A:SetVolume(v, final)
 	v = floor(math.max(0, math.min(100, v)) + 0.5)
 	pendingVol, pendingAt = v, GetTime()
 	if final or GetTime() - volSentAt > 0.25 then
-		volSentAt = GetTime()
-		A:Send(A.CMD.VOLUME, v)
+		SendVolume()
+	elseif not volTrailing then
+		-- too soon after the last one: the newest value follows a moment later
+		volTrailing = true
+		C_Timer.After(0.3, function()
+			volTrailing = false
+			if pendingVol and pendingVol ~= volSent then SendVolume() end
+		end)
 	end
 	if A.Radio and A.Radio.frame then A.Radio.frame.volShown = -1 end
 end
