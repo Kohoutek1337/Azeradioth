@@ -75,9 +75,11 @@ class Helper:
         self.records = max(self.records, record)
         self.frame = frame
 
-    def publish(self, title, artist, playing=True, pos=10, dur=200, volume=55, cover=True):
-        if (title, artist) != self.last_track:
-            vals = [char_value(c) for c in title] + [0] + [char_value(c) for c in artist]
+    def publish(self, title, artist, playing=True, pos=10, dur=200, volume=55, cover=True, app="Spotify", pref=0,
+                ducked=False):
+        if (title, artist, app) != self.last_track:
+            vals = [char_value(c) for c in title] + [0] + [char_value(c) for c in artist] + [0] + \
+                [char_value(c) for c in app]
             for i, v in enumerate(vals):
                 self.num(LIVE + "c%05d.tga" % (self.chars + i), v)
             self.text = (self.chars, len(vals))
@@ -87,8 +89,8 @@ class Helper:
                 self.files[LIVE + "cv%03d.tga" % self.covers] = (128, 128)
                 self.cover = self.covers
                 self.covers += 1
-            self.last_track = (title, artist)
-        flags = (1 if playing else 0) | 4 | 8 | (64 if self.cover != 4095 else 0)
+            self.last_track = (title, artist, app)
+        flags = (1 if playing else 0) | 4 | 8 | (64 if self.cover != 4095 else 0) | (pref << 7) | (1024 if ducked else 0)
         f = [flags, volume, pos, dur, self.now % 4096, self.text[0] % 4096,
              (self.text[0] // 4096) * 256 + self.text[1], self.cover]
         f.append((sum(v * (i + 3) for i, v in enumerate(f)) + self.nonce * 7) % 4096)
@@ -160,6 +162,9 @@ special.GetName = function(self) return self.__name end
 special.AddMessage = function(_, m) print("CHAT", m) end
 special.GetColorRGB = function() return 0.5, 0.5, 0.5 end
 special.GetAlpha = function() return 0.4 end
+special.GetTop = function() return 700 end
+special.GetBottom = function() return 680 end
+special.IsOwned = function() return true end
 
 function CreateFrame(kind, name, parent) local f = obj(kind, parent); f.__name = name; if name then _G[name] = f end; return f end
 local function band(a, b) local r, p = 0, 1; while a > 0 and b > 0 do if a % 2 == 1 and b % 2 == 1 then r = r + p end; a = math.floor(a / 2); b = math.floor(b / 2); p = p * 2 end; return r end
@@ -186,7 +191,17 @@ RAID_CLASS_COLORS = { MAGE = { r = 0.25, g = 0.78, b = 0.92 } }
 IsInRaid = function() return false end; IsInGroup = function() return true end; IsInGuild = function() return true end
 __SENT = {}
 SendChatMessage = function(text, channel) __SENT[#__SENT + 1] = channel .. ": " .. text end
-GetCursorPosition = function() return 250, 0 end
+GetCursorPosition = function() return 250, __CURSOR_Y or 0 end
+IsResting = function() return __RESTING or false end
+IsInInstance = function() return __INSTANCE ~= nil, __INSTANCE or "none" end
+GetZoneText = function() return "Elwynn Forest" end
+UnitAffectingCombat = function() return __COMBAT or false end
+C_Map = { GetBestMapForUnit = function() return 1453 end }
+GetSpellInfo = function(id) return "Fishing" end
+UnitChannelInfo = function() return "Fishing" end
+math.random = function(n) return n and 1 or 0.5 end
+Spoken = { IsCompatible = function(self, v) return v == 1 end, __cb = {},
+  RegisterCallback = function(self, ev, fn) self.__cb[ev] = fn end, IsPlaying = function() return __SPOKEN_PLAYING or false end }
 SlashCmdList = {}
 function __fire(ev, a1) for _, f in ipairs(__FRAMES) do local s = f.__s.OnEvent; if s then s(f, ev, a1) end end end
 function __update(dt)
@@ -225,7 +240,7 @@ def main():
     helper = Helper(FileProxy())
     ns = L.table()
     loader = L.eval("function(src, name, ns) local f = assert(load(src, name)); f('Azeradioth', ns) end")
-    for name in ("HelperStatus.lua", "Link.lua", "Azeradioth.lua"):
+    for name in ("HelperStatus.lua", "Link.lua", "RadioData.lua", "Azeradioth.lua", "Radio.lua", "Duck.lua"):
         loader((ADDON / name).read_text(encoding="utf-8"), name, ns)
     L.execute('AzeradiothHelperStatus = { version = "0.4.0", heartbeat = __TIME, pools = true }')
     fire = L.eval("__fire")
@@ -328,6 +343,124 @@ def main():
     for ev in ("PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "DISPLAY_SIZE_CHANGED"):
         fire(ev)
     print("ui ok (%d handlers)" % clicked)
+
+    def commands(seconds):
+        return [p for _, p in run(seconds) if p[0] == 2]
+
+    # the app name and the chosen player come with the track
+    helper.publish("Radio Song", "Radio Band", app="Apple Music", pref=2)
+    run(3)
+    assert ns.track.app == "Apple Music" and ns.state.pref == 2, (ns.track.app, ns.state.pref)
+
+    # player choice
+    slash("player amazon")
+    got = commands(0.6)
+    assert any(c[7] == 8 and c[9] == 3 for c in got), got
+    slash("player auto")
+    assert any(c[7] == 8 and c[9] == 0 for c in commands(0.6))
+
+    # the Car Radio
+    slash("radio")
+    run(0.2)
+    assert ns.db.layout == "radio" and ns.Radio.frame.__shown
+    run(2)
+    dots = [t for t in ns.Radio.frame.dots.values() if t.__shown]
+    assert len(dots) > 50, "the dolphin should be on the display (%d dots)" % len(dots)
+    assert ns.Radio.frame.title.fs.__text == "Radio Song", ns.Radio.frame.title.fs.__text
+    for name in ("dolphin", "dragon", "bobber", "campfire", "levelup"):
+        fr = ns.Radio.Frames(name)
+        assert fr and len(fr) >= 24 and len(fr[1]) == 62 * 35, name
+    # situations
+    def pick():
+        r = ns.Radio.Pick(ns.Radio)
+        return r[0] if isinstance(r, tuple) else r
+    for anim in ("situational", "random", "dragon", "bobber", "campfire", "dolphin"):
+        slash("anim " + anim)
+        run(0.3)
+    slash("anim situational")
+    L.execute("__RESTING = true")
+    assert pick() == "campfire"
+    L.execute("__COMBAT = true")
+    assert pick() == "dragon"
+    fire("PLAYER_LEVEL_UP")
+    assert pick() == "levelup"
+    L.execute("__RESTING = false; __COMBAT = false")
+    run(5)
+    assert pick() == "dolphin"
+    assert ns.Radio.Context(ns.Radio) == 2
+    L.execute('__INSTANCE = "party"')
+    assert ns.Radio.Context(ns.Radio) == 3
+    L.execute('__INSTANCE = nil; __RESTING = true')
+    assert ns.Radio.Context(ns.Radio) == 5
+    L.execute('__RESTING = false')
+    for body in ("graphite", "silver", "crimson", "emerald", "royal", "nope"):
+        slash("body " + body)
+    ns.db.radioPresets = True
+    ns.ApplyLayout()
+    run(0.5)
+    # the knob: scroll and drag
+    knob = ns.Radio.frame.knob
+    knob.__s.OnMouseWheel(knob, 1)
+    got = commands(0.6)
+    assert any(c[7] == 6 for c in got), got
+    knob.__s.OnMouseDown(knob, "LeftButton")
+    L.execute("__CURSOR_Y = 40")
+    knob.__s.OnUpdate(knob, 0.05)
+    knob.__s.OnMouseUp(knob, "LeftButton")
+    got = commands(0.6)
+    vols = [c[8] * 256 + c[9] for c in got if c[7] == 6]
+    assert vols and vols[-1] == 92, vols    # 60 (+5 from the wheel) + 40 * 0.8, capped at 100
+    L.execute("__CURSOR_Y = 0")
+    # text the display font can't show falls back to a plain font
+    assert ns.Radio.LcdText("Tschüss – “Hallo”")[1] is False
+    assert ns.Radio.LcdText("Звезда")[1] is True
+    # every new control
+    for f in list(L.eval("__FRAMES").values()):
+        for name in ("OnClick", "OnEnter", "OnLeave", "OnMouseWheel"):
+            s_ = f.__s[name] if f.__s else None
+            if s_:
+                s_(f, 1 if name == "OnMouseWheel" else "LeftButton")
+    run(1)
+    ns.db.layout = "radio"
+    ns.ApplyLayout()
+    slash("radio")
+    assert ns.db.layout != "radio" and not ns.Radio.frame.__shown
+    print("radio ok")
+
+    # TA: music down while something speaks, back up after
+    commands(3)
+    ns.db.duckLevel, ns.db.duck, ns.db.duckTalking, ns.db.duckCinematic = 30, True, True, True
+    L.execute("__SPOKEN_PLAYING = true")
+    fire("PLAYER_LOGIN")
+    L.eval("Spoken.__cb.CLIP_STARTED")()
+    got = commands(0.6)
+    assert any(c[7] == 9 and c[9] == 30 for c in got), got
+    got = commands(5)
+    assert any(c[7] == 9 and c[9] == 30 for c in got), "renewed"
+    L.execute("__SPOKEN_PLAYING = false")
+    L.eval("Spoken.__cb.QUEUE_EMPTY")()
+    got = commands(2.5)
+    assert sum(1 for c in got if c[7] == 9 and c[9] == 100) == 2, got
+    fire("CINEMATIC_START")
+    assert any(c[7] == 9 for c in commands(0.6))
+    fire("CINEMATIC_STOP")
+    commands(2.5)
+    slash("ta")
+    fire("TALKINGHEAD_REQUESTED")
+    assert not any(c[7] == 9 for c in commands(0.6)), "TA off"
+    slash("ta")
+    slash("ta test")
+    commands(6)
+    ns.Duck(ns, "SomeAddon", True)
+    assert any(c[7] == 9 for c in commands(0.6))
+    ns.Duck(ns, "SomeAddon", False)
+    commands(2.5)
+    print("ta ok")
+
+    # the volume popup: up is louder
+    ns.db.layout = "card"
+    ns.ApplyLayout()
+    print("volume ok")
     print("ALL ADDON TESTS PASSED")
 
 

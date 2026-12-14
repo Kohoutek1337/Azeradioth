@@ -42,6 +42,7 @@ local LAYOUTS = {
 	{ id = "bar",  name = "Bar" },
 	{ id = "text", name = "Text only" },
 	{ id = "chat", name = "Chat tab bar" },
+	{ id = "radio", name = "Car Radio" },
 }
 local BORDERS = {
 	{ id = "theme",   name = "Theme default" },
@@ -82,10 +83,31 @@ local defaults = {
 	textClick = true, wheelSkip = true,
 	announce = false, chatFrame = 1, chatFade = true, songColor = "white", npChannel = "auto",
 	custom = nil,
+	radioBody = "midnight", radioAnim = "dolphin", radioPresets = false, lastLayout = "card",
+	duck = true, duckLevel = 30, duckTalking = true, duckCinematic = true,
 }
 
 local db
 local helperOK, poolsOK = false, false
+
+-- The volume to show: what was just set (until the helper confirms it), else what the app says.
+local pendingVol, pendingAt = nil, 0
+function A:Volume()
+	if pendingVol and GetTime() - pendingAt < 3 then return pendingVol end
+	return A.state and A.state.volume
+end
+
+-- Set the volume; while dragging, sends at most 4 times a second (final = always send).
+local volSentAt = 0
+function A:SetVolume(v, final)
+	v = floor(math.max(0, math.min(100, v)) + 0.5)
+	pendingVol, pendingAt = v, GetTime()
+	if final or GetTime() - volSentAt > 0.25 then
+		volSentAt = GetTime()
+		A:Send(A.CMD.VOLUME, v)
+	end
+	if A.Radio and A.Radio.frame then A.Radio.frame.volShown = -1 end
+end
 
 local function Print(msg)
 	DEFAULT_CHAT_FRAME:AddMessage("|cffc4a062Azeradioth|r: " .. msg)
@@ -214,48 +236,87 @@ local btnShuffle = MakeButton(I.SHUFFLE, function()
 end, function() A:Send(CMD.SHUFFLE) end)
 local volumePopup
 local btnVolume = MakeButton(I.SPEAKER, function()
-	return A.state and A.state.volume and ("Volume: %d%%"):format(A.state.volume) or "Volume"
+	local v = A:Volume()
+	return (v and ("Volume: %d%%"):format(v) or "Volume") .. "\n|cffffffffClick: slider   Scroll: louder / quieter|r"
 end, function() volumePopup:SetShown(not volumePopup:IsShown()) end)
 btnVolume:EnableMouseWheel(true)
 btnVolume:SetScript("OnMouseWheel", function(_, d)
-	local v = (A.state and A.state.volume) or 50
-	A:Send(CMD.VOLUME, max(0, min(100, v + d * 5)))
+	A:SetVolume((A:Volume() or 50) + d * 5, true)
 end)
 
--- volume slider popup
+-- volume slider popup: up is louder; it opens on the side of the button that has room
 volumePopup = CreateFrame("Frame", nil, btnVolume, "BackdropTemplate")
-volumePopup:SetSize(28, 104)
-volumePopup:SetPoint("BOTTOM", btnVolume, "TOP", 0, 4)
+volumePopup:SetSize(30, 124)
 volumePopup:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
 volumePopup:SetFrameStrata("DIALOG")
+volumePopup:SetClampedToScreen(true)
+volumePopup:EnableMouse(true)
+volumePopup:EnableMouseWheel(true)
 volumePopup:Hide()
+local volText = volumePopup:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 local volSlider = CreateFrame("Slider", nil, volumePopup)
 volSlider:SetOrientation("VERTICAL")
-volSlider:SetSize(12, 88)
-volSlider:SetPoint("CENTER")
-volSlider:SetMinMaxValues(0, 100)
-volSlider:SetValueStep(1)
+volSlider:SetSize(14, 92)
+volSlider:SetMinMaxValues(0, 100)          -- a vertical slider has its minimum at the top:
+volSlider:SetValueStep(1)                  -- the value is 100 - volume
 volSlider:SetObeyStepOnDrag(true)
 volSlider.track = volSlider:CreateTexture(nil, "BACKGROUND")
 volSlider.track:SetTexture(WHITE)
 volSlider.track:SetPoint("TOP", 0, -4)
 volSlider.track:SetPoint("BOTTOM", 0, 4)
 volSlider.track:SetWidth(3)
+volSlider.fill = volSlider:CreateTexture(nil, "BORDER")
+volSlider.fill:SetTexture(WHITE)
+volSlider.fill:SetPoint("BOTTOM", 0, 4)
+volSlider.fill:SetWidth(3)
 volSlider:SetThumbTexture(WHITE)
-volSlider:GetThumbTexture():SetSize(12, 6)
-local volBusy, volLastSent = false, 0
-volSlider:SetScript("OnValueChanged", function(_, v)
-	if volBusy then return end
-	if GetTime() - volLastSent > 0.25 then
-		volLastSent = GetTime()
-		A:Send(CMD.VOLUME, v)
-	end
+volSlider:GetThumbTexture():SetSize(14, 6)
+local volBusy = false
+local function ShowVolume(v)
+	volText:SetText(v and tostring(v) or "?")
+	volSlider.fill:SetHeight(max(0.01, (volSlider:GetHeight() - 8) * (v or 0) / 100))
+end
+volSlider:SetScript("OnValueChanged", function(_, value)
+	local v = 100 - floor(value + 0.5)
+	ShowVolume(v)
+	if not volBusy then A:SetVolume(v) end
 end)
-volSlider:SetScript("OnMouseUp", function(self) A:Send(CMD.VOLUME, self:GetValue()) end)
-volumePopup:SetScript("OnShow", function()
+volSlider:SetScript("OnMouseUp", function(self) A:SetVolume(100 - self:GetValue(), true) end)
+volumePopup:SetScript("OnMouseWheel", function(_, d)
+	local v = max(0, min(100, (A:Volume() or 50) + d * 5))
 	volBusy = true
-	volSlider:SetValue((A.state and A.state.volume) or 50)
+	volSlider:SetValue(100 - v)
 	volBusy = false
+	A:SetVolume(v, true)
+end)
+
+local function PlaceVolumePopup()
+	volumePopup:ClearAllPoints()
+	volText:ClearAllPoints()
+	volSlider:ClearAllPoints()
+	local s = btnVolume:GetEffectiveScale()
+	local top, bottom = btnVolume:GetTop(), btnVolume:GetBottom()
+	local screenTop = UIParent:GetTop() * UIParent:GetEffectiveScale()
+	local need = (volumePopup:GetHeight() + 6) * s
+	local roomAbove = top and (screenTop - top * s) or need
+	local roomBelow = bottom and bottom * s or 0
+	if roomAbove >= need or roomAbove >= roomBelow then
+		volumePopup:SetPoint("BOTTOM", btnVolume, "TOP", 0, 4)
+		volText:SetPoint("TOP", 0, -5)
+		volSlider:SetPoint("BOTTOM", 0, 5)
+	else
+		volumePopup:SetPoint("TOP", btnVolume, "BOTTOM", 0, -4)
+		volText:SetPoint("BOTTOM", 0, 5)
+		volSlider:SetPoint("TOP", 0, -5)
+	end
+end
+volumePopup:SetScript("OnShow", function()
+	PlaceVolumePopup()
+	local v = A:Volume()
+	volBusy = true
+	volSlider:SetValue(100 - (v or 50))
+	volBusy = false
+	ShowVolume(v)
 end)
 
 -- message when the helper is missing
@@ -310,7 +371,7 @@ end
 
 local function ApplyTheme()
 	local th = Theme()
-	local chromeless = db.layout == "text" or db.layout == "chat"
+	local chromeless = db.layout == "text" or db.layout == "chat" or db.layout == "radio"
 	local style = db.border ~= "theme" and db.border or th.border or "thin"
 	if chromeless then
 		card:ClearBackdrop()
@@ -340,6 +401,8 @@ local function ApplyTheme()
 	volumePopup:SetBackdropColor(th.bg[1], th.bg[2], th.bg[3], 0.95)
 	volumePopup:SetBackdropBorderColor(th.borderColor[1], th.borderColor[2], th.borderColor[3], 0.9)
 	volSlider.track:SetVertexColor(th.title[1], th.title[2], th.title[3], 0.3)
+	volSlider.fill:SetVertexColor(th.accent[1], th.accent[2], th.accent[3], 0.9)
+	volText:SetTextColor(th.title[1], th.title[2], th.title[3])
 	volSlider:GetThumbTexture():SetVertexColor(th.accent[1], th.accent[2], th.accent[3])
 	A:RefreshButtons()
 end
@@ -352,6 +415,20 @@ local function ApplyLayout()
 	local layout = db.layout
 	local isChat = layout == "chat"
 	card:SetScale(db.scale)
+	if layout == "radio" then
+		for _, e in ipairs({ cover, coverBg, coverNote, titleLine, artistLine, oneLine, progress, timeText, eq, buttons, msg }) do
+			e:Hide()
+		end
+		volumePopup:Hide()
+		local w, h = A.Radio:Size()
+		card:SetSize(w, h)
+		card.layoutWidth = w
+		ApplyTheme()
+		A.Radio:Apply(card)
+		return
+	end
+	A.Radio:Hide()
+	db.lastLayout = layout
 	local w = isChat and ChatStripWidth() or db.width[layout] or 260
 	local fs = db.fontSize
 	local pad = (layout == "text" or isChat) and 0 or 6
@@ -516,6 +593,21 @@ local function UpdateVisibility()
 end
 A.UpdateVisibility = UpdateVisibility
 
+-- Car Radio on (true), off (false: back to the layout before) or switched (nil)
+local function ToggleRadio(on)
+	if on == nil then on = db.layout ~= "radio" end
+	if on then
+		if db.layout ~= "radio" then db.lastLayout = db.layout end
+		db.layout = "radio"
+	else
+		db.layout = (db.lastLayout ~= "radio" and db.lastLayout) or "card"
+	end
+	ApplyLayout()
+	ApplyPosition()
+	UpdateVisibility()
+	if A.optionsRefresh then A.optionsRefresh() end
+end
+
 function Azeradioth_Toggle()
 	db.shown = not db.shown
 	UpdateVisibility()
@@ -526,6 +618,7 @@ end
 ---------------------------------------------------------------------------
 function A:RefreshButtons()
 	if not db then return end
+	if db.layout == "radio" and A.Radio.frame then A.Radio:Indicators() end
 	local st = A.state
 	iconCoords(btnPlay.icon, st and st.playing and I.PAUSE or I.PLAY)
 	btnShuffle.dim = (st and st.shuffle) and 1 or 0.4
@@ -546,13 +639,18 @@ function A:UpdateTrack()
 	if not db then return end
 	local st, tr = A.state, A.track
 	local title, artist
+	A.helperOK = helperOK
+	if db.layout == "radio" then
+		A.Radio:Update()
+		return
+	end
 	if not helperOK then
 		msg:SetText(poolsOK == false and helperOK and "" or "Helper not running  |cff888888/azr status|r")
 	end
 	if not st then
 		title, artist = helperOK and "Waiting for music..." or "", ""
 	elseif not st.appFound then
-		title, artist = "No music app found", "Start Spotify Desktop"
+		title, artist = "No music app found", "Start your music app"
 	elseif tr.title == "" then
 		title, artist = "Nothing playing", ""
 	else
@@ -755,7 +853,8 @@ local function HelperText()
 		return "|cffffb050Helper is preparing its files.|r Type /reload in a moment."
 	elseif state == "ok" then
 		local extra = A:NeedsReload() and "  |cffffb050(type /reload to refresh the connection)|r" or ""
-		return ("|cff7ecc96Helper %s connected|r%s"):format(s.version or "?", extra)
+		local app = A.track and A.track.app ~= "" and ("  |cff999999- music app: " .. A.track.app .. "|r") or ""
+		return ("|cff7ecc96Helper %s connected|r%s%s"):format(s.version or "?", app, extra)
 	elseif state == "stale" then
 		return "|cffffb050Helper not running.|r Start it once, then /reload."
 	end
@@ -772,6 +871,7 @@ local MACROS = {
 	{ name = "Azeradioth Shuf", icon = "INV_Misc_Dice_01", body = "/azr shuffle", label = "Shuffle",      tex = I.SHUFFLE },
 	{ name = "Azeradioth Show", icon = "INV_Misc_Note_01", body = "/azr",         label = "Show / hide",  tex = I.NOTE },
 	{ name = "Azeradioth NP",   icon = "INV_Misc_Horn_01", body = "/azr np",      label = "Share the song", tex = I.SPEAKER },
+	{ name = "Azeradioth Radio", icon = "INV_Misc_Gear_01", body = "/azr radio",  label = "Car Radio on / off", tex = I.REPEAT },
 }
 
 local function EnsureMacro(m)
@@ -1084,6 +1184,23 @@ local function BuildPanel()
 		if SongText() then Announce(true) else Print("Nothing is playing yet.") end
 	end)
 
+	local ry2 = cy - 244
+	Header("Car Radio  |cff999999(layout)|r", L, ry2)
+	Button("Use the Car Radio", L, ry2 - 22, 130, function() ToggleRadio(true) end)
+	Button("Back to " .. "my layout", L + 136, ry2 - 22, 120, function() ToggleRadio(false) end)
+	Cycle("Body color", L, ry2 - 50, A.RadioData.bodies, function() return db.radioBody end,
+		function(v) db.radioBody = v end, true)
+	Cycle("Display animation", L, ry2 - 92, A.Radio.ANIMS, function() return db.radioAnim end,
+		function(v) db.radioAnim = v end, false)
+	Check("Station row (lights up where you are)", L, ry2 - 136, "radioPresets", true)
+	local radioHint = content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+	radioHint:SetPoint("TOPLEFT", L, ry2 - 162)
+	radioHint:SetWidth(270)
+	radioHint:SetJustifyH("LEFT")
+	radioHint:SetText("Knob: scroll or drag for the volume. \"What you're doing\" shows a campfire while resting, " ..
+		"a bobber while fishing, a dragon in combat and celebrates level ups.")
+	local leftEnd = ry2 - 200
+
 	Header("Show", R, y)
 	local ry = y - 20
 	local function C(label, key, layoutChange) Check(label, R, ry, key, layoutChange); ry = ry - 24 end
@@ -1116,7 +1233,39 @@ local function BuildPanel()
 	Button("Create all", R, ry - 72, 90, CreateAllMacros)
 	Button("Play / Pause", R + 96, ry - 72, 90, function() A:Send(CMD.PLAY_PAUSE) end)
 	Button("Next", R + 192, ry - 72, 60, function() A:Send(CMD.NEXT) end)
-	content:SetHeight(max(-ry + 110, -cy + 240))
+
+	ry = ry - 110
+	Header("Music app", R, ry)
+	Cycle("Follow", R, ry - 18, function()
+		local l = {}
+		for i, name in ipairs(A.PLAYERS) do l[i] = { id = i - 1, name = name } end
+		return l
+	end, function() return A.state and A.state.pref or 0 end, function(v)
+		A:Send(CMD.PLAYER, v)
+		if A.state then A.state.pref = v end
+	end, false)
+	local appLine = content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+	appLine:SetPoint("TOPLEFT", R, ry - 60)
+	appLine:SetWidth(280)
+	appLine:SetJustifyH("LEFT")
+	controls[#controls + 1] = { Refresh = function()
+		local app = A.track and A.track.app ~= "" and A.track.app
+		appLine:SetText(app and ("Now following: |cffffffff" .. app .. "|r") or
+			"Automatic follows the app that plays. Also in the helper's tray menu.")
+	end }
+
+	ry = ry - 84
+	Header("TA: music down while the game talks", R, ry)
+	ry = ry - 20
+	C("TA on (Spoken, text to speech, other addons)", "duck", false)
+	C("Also for talking heads", "duckTalking", false)
+	C("Also for cinematics", "duckCinematic", false)
+	Slider("Music level during TA", R, ry - 4, 0, 80, 5, function() return db.duckLevel end,
+		function(v) db.duckLevel = v end, function(v) return v .. "%" end, false)
+	Button("Test TA (4 s)", R, ry - 50, 110, function() A.TA:Test() end)
+	ry = ry - 76
+
+	content:SetHeight(max(-ry + 20, -leftEnd + 20))
 end
 
 panel:SetScript("OnShow", function() Refresh(); UpdateThumb() end)
@@ -1160,7 +1309,7 @@ SlashCmdList.AZERADIOTH = function(text)
 	elseif cmd == "repeat" then A:Send(CMD.REPEAT)
 	elseif cmd == "vol" or cmd == "volume" then
 		local v = tonumber(arg)
-		if v then A:Send(CMD.VOLUME, max(0, min(100, v))) else Print("Usage: /azr vol 0-100") end
+		if v then A:SetVolume(v, true) else Print("Usage: /azr vol 0-100") end
 	elseif cmd == "np" then NowPlaying(arg)
 	elseif cmd == "lock" or cmd == "unlock" then
 		db.locked = cmd == "lock"
@@ -1180,6 +1329,41 @@ SlashCmdList.AZERADIOTH = function(text)
 	elseif cmd == "announce" then
 		db.announce = not db.announce
 		Print("Chat announcements " .. (db.announce and "on" or "off") .. ".")
+	elseif cmd == "radio" then ToggleRadio()
+	elseif cmd == "body" or cmd == "color" then
+		local found
+		for _, b in ipairs(A.RadioData.bodies) do if b.id == arg:lower() then found = b.id end end
+		if found then db.radioBody = found; ApplyLayout() else
+			local names = {}
+			for _, b in ipairs(A.RadioData.bodies) do names[#names + 1] = b.id end
+			Print("Usage: /azr body " .. table.concat(names, "|"))
+		end
+	elseif cmd == "anim" then
+		local found
+		for _, a in ipairs(A.Radio.ANIMS) do if a.id == arg:lower() then found = a.id end end
+		if found then db.radioAnim = found else
+			local names = {}
+			for _, a in ipairs(A.Radio.ANIMS) do names[#names + 1] = a.id end
+			Print("Usage: /azr anim " .. table.concat(names, "|"))
+		end
+	elseif cmd == "player" or cmd == "app" then
+		local want = arg:lower():gsub("%s", "")
+		for i, name in ipairs(A.PLAYERS) do
+			local n = name:lower():gsub("%s", "")
+			if want ~= "" and (n == want or (want == "auto" and i == 1) or n:find(want, 1, true) == 1) then
+				A:Send(CMD.PLAYER, i - 1)
+				if A.state then A.state.pref = i - 1 end
+				Print("Music app: " .. name)
+				return
+			end
+		end
+		Print("Usage: /azr player auto|spotify|apple|amazon|tidal|deezer|browser")
+	elseif cmd == "ta" or cmd == "duck" then
+		if arg == "test" then A.TA:Test()
+		else
+			db.duck = not db.duck
+			Print("TA (music down while the game talks) " .. (db.duck and "on" or "off") .. ".")
+		end
 	elseif cmd == "status" then Print(HelperText())
 	elseif cmd == "debug" then
 		local L = A.link
@@ -1190,7 +1374,9 @@ SlashCmdList.AZERADIOTH = function(text)
 		Print("/azr  show/hide  |  /azr config")
 		Print("/azr play | next | prev | shuffle | repeat | vol <0-100>")
 		Print("/azr np [party|raid|guild|say]  share what you're listening to")
-		Print("/azr layout card|bar|text|chat  |  /azr theme <name>  |  /azr macros")
+		Print("/azr layout card|bar|text|chat|radio  |  /azr theme <name>  |  /azr macros")
+		Print("/azr radio  Car Radio on/off  |  /azr body <color>  |  /azr anim <name>")
+		Print("/azr player auto|spotify|apple|amazon|tidal|deezer|browser  |  /azr ta [test]")
 		Print("/azr announce | lock | unlock | reset | scale <0.5-2> | status | debug")
 	end
 end
@@ -1203,11 +1389,12 @@ BINDING_NAME_AZERADIOTH_SHUFFLE = "Shuffle on / off"
 BINDING_NAME_AZERADIOTH_VOLUP = "Volume up"
 BINDING_NAME_AZERADIOTH_VOLDOWN = "Volume down"
 BINDING_NAME_AZERADIOTH_TOGGLE = "Show / hide player"
+BINDING_NAME_AZERADIOTH_RADIO = "Car Radio on / off"
+function Azeradioth_ToggleRadio() ToggleRadio() end
 
 function Azeradioth_Command(cmd) A:Send(cmd) end
 function Azeradioth_Volume(delta)
-	local v = (A.state and A.state.volume) or 50
-	A:Send(CMD.VOLUME, max(0, min(100, v + delta)))
+	A:SetVolume((A:Volume() or 50) + delta, true)
 end
 
 ---------------------------------------------------------------------------
@@ -1234,6 +1421,9 @@ ev:SetScript("OnEvent", function(_, event, arg1)
 		if db.theme == "custom" and not db.custom then db.theme = "cozy" end
 		if not THEME_BY_ID[db.theme] then db.theme = "cozy" end
 		if not FONT_BY_ID[db.font] then db.font = "friz" end
+		local okLayout = false
+		for _, l in ipairs(LAYOUTS) do if l.id == db.layout then okLayout = true end end
+		if not okLayout then db.layout = "card" end
 		RegisterPanel()
 	elseif event == "PLAYER_LOGIN" then
 		local state, s = HelperState()

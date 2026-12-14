@@ -17,8 +17,11 @@ local READ_TIMEOUT = 3
 local band, bor, bxor, lshift, rshift = bit.band, bit.bor, bit.bxor, bit.lshift, bit.rshift
 local floor, min, max = math.floor, math.min, math.max
 
-A.CMD = { PLAY_PAUSE = 1, NEXT = 2, PREV = 3, SEEK = 4, SHUFFLE = 5, VOLUME = 6, REPEAT = 7 }
-A.FLAG = { PLAYING = 1, SHUFFLE = 2, APP_FOUND = 4, HAS_TRACK = 8, REPEAT_TRACK = 16, REPEAT_LIST = 32, HAS_COVER = 64 }
+A.CMD = { PLAY_PAUSE = 1, NEXT = 2, PREV = 3, SEEK = 4, SHUFFLE = 5, VOLUME = 6, REPEAT = 7, PLAYER = 8, DUCK = 9 }
+A.FLAG = { PLAYING = 1, SHUFFLE = 2, APP_FOUND = 4, HAS_TRACK = 8, REPEAT_TRACK = 16, REPEAT_LIST = 32, HAS_COVER = 64,
+	DUCKED = 1024 }   -- bits 7-9 (128, 256, 512): the chosen player
+-- The player choices (helper/src/players.rs KINDS)
+A.PLAYERS = { "Automatic", "Spotify", "Apple Music", "Amazon Music", "TIDAL", "Deezer", "Browser" }
 
 ---------------------------------------------------------------------------
 -- Numbers as picture sizes (must match helper/src/proto.rs)
@@ -149,7 +152,7 @@ local L = {
 }
 A.link = L
 A.state = nil        -- newest valid state from the helper
-A.track = { title = "", artist = "" }
+A.track = { title = "", artist = "", app = "" }
 
 local function exhausted()
 	return L.frame >= FRAMES or L.record >= RECORDS
@@ -166,12 +169,14 @@ local function applyRecord(f)
 	st.shuffle = band(st.flags, A.FLAG.SHUFFLE) ~= 0
 	st.appFound = band(st.flags, A.FLAG.APP_FOUND) ~= 0
 	st.repeatMode = band(st.flags, A.FLAG.REPEAT_TRACK) ~= 0 and 1 or band(st.flags, A.FLAG.REPEAT_LIST) ~= 0 and 2 or 0
+	st.pref = floor(st.flags / 128) % 8
+	st.ducked = band(st.flags, A.FLAG.DUCKED) ~= 0
 	st.coverPath = st.cover and (LIVE .. ("cv%03d.tga"):format(st.cover)) or nil
 	local key = st.textStart * 1000 + st.textLen
 	if key ~= L.textKey then
 		L.textKey = key
 		if st.textLen == 0 then
-			A.track = { title = "", artist = "" }
+			A.track = { title = "", artist = "", app = "" }
 			A.state = st
 			A:OnLinkUpdate(true)
 			return
@@ -189,7 +194,7 @@ local function applyRecord(f)
 				elseif v then cur[#cur + 1] = charOf(v) end
 			end
 			parts[#parts + 1] = table.concat(cur)
-			A.track = { title = parts[1] or "", artist = parts[2] or "" }
+			A.track = { title = parts[1] or "", artist = parts[2] or "", app = parts[3] or "" }
 			A.state = st
 			L.busy = false
 			A:OnLinkUpdate(true)

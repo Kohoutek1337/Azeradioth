@@ -6,4 +6,5 @@
 	<Binding name="AZERADIOTH_VOLUP" category="ADDONS">Azeradioth_Volume(5)</Binding>
 	<Binding name="AZERADIOTH_VOLDOWN" category="ADDONS">Azeradioth_Volume(-5)</Binding>
 	<Binding name="AZERADIOTH_TOGGLE" category="ADDONS">Azeradioth_Toggle()</Binding>
+	<Binding name="AZERADIOTH_RADIO" category="ADDONS">Azeradioth_ToggleRadio()</Binding>
 </Bindings>
