@@ -20,6 +20,13 @@ def variant(v):
     w, h = int(num(r"w = (\d+)", block)), int(num(r"h = (\d+)", block))
     return dict(w=w, h=h, knob=knob, lcd=lcd, buttons=rects("buttons"), presets=rects("presets"))
 
+def load(name):
+    im = Image.open(MEDIA / f"{name}.tga").convert("RGBA")
+    m = re.search(name + r" = \{ ([\d.]+), ([\d.]+) \}", data)
+    if m:
+        im = im.crop((0, 0, round(float(m.group(1)) * im.width), round(float(m.group(2)) * im.height)))
+    return im
+
 def tint(im, rgb):
     r, g, b, a = im.split()
     return Image.merge("RGBA", [ch.point(lambda v, k=k: int(v * k)) for ch, k in zip((r, g, b), rgb)] + [a])
@@ -30,11 +37,11 @@ def compose(body="midnight", presets=False, volume=0.64, pos=0.45, title="SEAFAR
     bodies = dict(re.findall(r'id = "(\w+)".*?color = \{ ([\d., ]+) \}', data))
     col = [float(x) for x in bodies[body].split(",")]
     out = Image.new("RGBA", (v['w'], v['h']), (0, 0, 0, 0))
-    b = Image.open(MEDIA / f"body_{'p' if presets else 'n'}.tga").convert("RGBA").resize((v['w'], v['h']), Image.LANCZOS)
+    b = load(f"body_{'p' if presets else 'n'}").resize((v['w'], v['h']), Image.LANCZOS)
     out.alpha_composite(tint(b, col))
-    out.alpha_composite(Image.open(MEDIA / f"face_{'p' if presets else 'n'}.tga").convert("RGBA"))
+    out.alpha_composite(load(f"face_{'p' if presets else 'n'}"))
     add = Image.new("RGBA", out.size, (0, 0, 0, 0))
-    led = Image.open(MEDIA / "led.tga").convert("RGBA")
+    led = load("led")
     kx, ky, kr, ring = v['knob']
     n = 27
     for i in range(n):
@@ -46,17 +53,17 @@ def compose(body="midnight", presets=False, volume=0.64, pos=0.45, title="SEAFAR
     a = math.radians(135 + 270 * volume)
     s = int(kr * 0.22)
     add.alpha_composite(tint(led.resize((s, s)), (0.23, 0.6, 1.0)), (int(kx + math.cos(a) * (kr - 12 * 0.69) - s / 2), int(ky + math.sin(a) * (kr - 12 * 0.69) - s / 2)))
-    lit = Image.open(MEDIA / "btn_lit.tga").convert("RGBA")
+    lit = load("btn_lit")
     x, y, w, h = v['buttons'][1]
     gl = num(r"glow = ([\d.]+)")
     out.alpha_composite(lit, (int(x - gl), int(y - gl)))
     if presets:
-        pl = Image.open(MEDIA / "preset_lit.tga").convert("RGBA")
+        pl = load("preset_lit")
         x, y, w, h = v['presets'][ctx]
         out.alpha_composite(pl, (int(x - gl), int(y - gl)))
     # display
     ox, oy = v['lcd']
-    dot = Image.open(MEDIA / "dot.tga").convert("RGBA")
+    dot = load("dot")
     COL = {1: (0x1f, 0x6f, 0x90), 2: (0x4f, 0xbf, 0xe3), 3: (0xb8, 0xf4, 0xff)}
     if frame:
         ds = int(PITCH * 2)
@@ -77,7 +84,7 @@ def compose(body="midnight", presets=False, volume=0.64, pos=0.45, title="SEAFAR
     text("TA", 3, 149, 0)
     text(title, 3, 63, 12, 2, clip=160)
     text(artist, 2, 63, 30, clip=160)
-    bar = Image.open(MEDIA / "bar.tga").convert("RGBA")
+    bar = load("bar")
     bw = int((160 - 63) * PITCH)
     bar = bar.resize((bw, int(2 * PITCH)))
     bar = bar.crop((0, 0, int(bw * pos), bar.height))

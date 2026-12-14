@@ -30,6 +30,13 @@ local p                    -- display dot pitch in UI units
 
 local function db() return A.db end
 
+-- the textures sit in power-of-two canvases; show only the picture
+local function tex(t, name)
+	t:SetTexture(MEDIA .. name .. ".tga")
+	local tc = D.texcoord[name]
+	if tc then t:SetTexCoord(0, tc[1], 0, tc[2]) end
+end
+
 ---------------------------------------------------------------------------
 -- Display text: our font knows Latin letters; anything else uses a plain font
 ---------------------------------------------------------------------------
@@ -49,14 +56,6 @@ R.LcdText = lcdText
 ---------------------------------------------------------------------------
 -- Building
 ---------------------------------------------------------------------------
-local function texAt(parent, layer, file, x, y, w, h, sub)
-	local t = parent:CreateTexture(nil, layer, nil, sub)
-	t:SetTexture(MEDIA .. file)
-	t:SetSize(w, h)
-	t:SetPoint("TOPLEFT", parent, "TOPLEFT", x, -y)
-	return t
-end
-
 local function lcdString(layer, size)
 	local fs = f.lcd:CreateFontString(nil, layer or "OVERLAY")
 	fs:SetFont(FONT, size or 8 * p, "")
@@ -180,7 +179,7 @@ function R:Build(card)
 	f.title = Marquee(63, 12, 97, 2)
 	f.artist = Marquee(63, 30, 97, 1)
 	f.bar = f.lcd:CreateTexture(nil, "ARTWORK")
-	f.bar:SetTexture(MEDIA .. "bar.tga")
+	tex(f.bar, "bar")
 	f.bar:SetBlendMode("ADD")
 	f.bar:SetPoint("TOPLEFT", f.lcd, "TOPLEFT", 63 * p, -41 * p)
 	f.bar:SetHeight(2 * p)
@@ -237,9 +236,11 @@ function R:Build(card)
 	}
 	for _, b in ipairs(f.buttons) do
 		b:SetHighlightTexture(MEDIA .. "btn_hi.tga", "ADD")
+		local h = b:GetHighlightTexture()
+		if h then tex(h, "btn_hi"); h:SetBlendMode("ADD") end
 	end
 	f.lit = f:CreateTexture(nil, "ARTWORK", nil, 1)
-	f.lit:SetTexture(MEDIA .. "btn_lit.tga")
+	tex(f.lit, "btn_lit")
 
 	-- station row (lights up where you are; stations themselves come in 0.6.0)
 	f.presets = {}
@@ -257,7 +258,7 @@ function R:Build(card)
 		f.presets[i] = b
 	end
 	f.presetLit = f:CreateTexture(nil, "ARTWORK", nil, 1)
-	f.presetLit:SetTexture(MEDIA .. "preset_lit.tga")
+	tex(f.presetLit, "preset_lit")
 
 	f:SetScript("OnUpdate", function(_, elapsed) R:OnUpdate(elapsed) end)
 	f:Hide()
@@ -276,8 +277,8 @@ function R:Apply(card)
 	local d = db()
 	v = d.radioPresets and D.p or D.n
 	local suffix = d.radioPresets and "p" or "n"
-	f.body:SetTexture(MEDIA .. "body_" .. suffix .. ".tga")
-	f.face:SetTexture(MEDIA .. "face_" .. suffix .. ".tga")
+	tex(f.body, "body_" .. suffix)
+	tex(f.face, "face_" .. suffix)
 	local body = D.bodies[1]
 	for _, b in ipairs(D.bodies) do if b.id == d.radioBody then body = b end end
 	f.body:SetVertexColor(body.color[1], body.color[2], body.color[3])
@@ -531,7 +532,8 @@ function R:OnUpdate(elapsed)
 		f.time:SetText(fmt(A:Position()))
 		f.time:SetShown(playing or on)
 		f.bar:SetWidth(max(0.001, 97 * p * min(1, A:Position() / st.duration)))
-		f.bar:SetTexCoord(0, min(1, A:Position() / st.duration), 0, 1)
+		local tc = D.texcoord.bar
+		f.bar:SetTexCoord(0, tc[1] * min(1, A:Position() / st.duration), 0, tc[2])
 		f.bar:Show()
 	else
 		f.time:SetText("")

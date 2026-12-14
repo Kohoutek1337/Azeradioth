@@ -22,6 +22,8 @@ OUT = ROOT / "addon/Azeradioth/Media/Radio"
 RS = 0.69            # texture pixels per design pixel
 LW, LH = DW * PITCH, DH * PITCH
 
+TEXCOORD = {}
+
 def save(surf, name, half=False):
     w, h = surf.get_width(), surf.get_height()
     a = np.frombuffer(surf.get_data(), np.uint8).reshape(h, surf.get_stride() // 4, 4)[:, :w].astype(np.float32)
@@ -31,7 +33,12 @@ def save(surf, name, half=False):
     im = Image.fromarray(out, "RGBA")
     if half:   # smooth layers: half the pixels are plenty
         im = im.resize(((w + 1) // 2, (h + 1) // 2), Image.LANCZOS)
-    im.save(OUT / f"{name}.tga")
+    # power-of-two canvas (safe on every engine); the game crops with texture coordinates
+    pw, ph = 1 << (im.width - 1).bit_length(), 1 << (im.height - 1).bit_length()
+    canvas = Image.new("RGBA", (pw, ph), (0, 0, 0, 0))
+    canvas.paste(im, (0, 0))
+    canvas.save(OUT / f"{name}.tga")
+    TEXCOORD[name] = (im.width / pw, im.height / ph)
     return w, h
 
 def geometry(presets):
@@ -223,6 +230,10 @@ def main():
             save(btn_lit(g), "btn_lit"); save(btn_hi(g), "btn_hi")
     lua.append(f"\tglow = {GLOW * RS:.2f},")
     save(led(), "led"); save(dot(), "dot"); save(bar(), "bar")
+    lua.append("\ttexcoord = {")
+    for name, (u, v) in sorted(TEXCOORD.items()):
+        lua.append(f"\t\t{name} = {{ {u:.5f}, {v:.5f} }},")
+    lua.append("\t},")
     lua.append("\tanims = {")
     for name, frames in animations().items():
         lua.append(f"\t\t{name} = {{")
