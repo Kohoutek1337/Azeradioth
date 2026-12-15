@@ -70,6 +70,15 @@ const TABLE: &[[&str; 9]] = &[
      "Azeradioth Helper를 제거할까요?\n\n도우미가 종료되고 더 이상 Windows와 함께 시작되지 않으며 파일이 삭제됩니다(애드온 폴더의 교환 파일 포함). 애드온은 그대로 남습니다. 애드온도 지우려면 Interface\\AddOns\\Azeradioth를 삭제하세요.",
      "要移除 Azeradioth Helper 吗？\n\n它会停止运行，不再随 Windows 启动，其文件也会被删除（包括插件文件夹中的交换文件）。插件本身仍会保留；如需一并移除，请删除 Interface\\AddOns\\Azeradioth。",
      "要移除 Azeradioth Helper 嗎？\n\n它會停止執行，不再隨 Windows 啟動，其檔案也會被刪除（包括插件資料夾中的交換檔案）。插件本身仍會保留；如需一併移除，請刪除 Interface\\AddOns\\Azeradioth。"],
+    ["It starts with Windows (an entry under Run in your user's registry) and checks GitHub for its own updates once a day; no personal data is sent. Both can be switched off in its tray menu.",
+     "Il démarre avec Windows (une entrée Run dans le registre de ton compte) et vérifie une fois par jour sur GitHub s'il existe une mise à jour ; aucune donnée personnelle n'est envoyée. Les deux se désactivent dans son menu de la zone de notification.",
+     "Se inicia con Windows (una entrada Run en el registro de tu usuario) y busca una vez al día sus propias actualizaciones en GitHub; no se envía ningún dato personal. Ambas cosas se pueden desactivar en su menú de la bandeja.",
+     "Si avvia con Windows (una voce Run nel registro del tuo utente) e una volta al giorno cerca su GitHub i propri aggiornamenti; non viene inviato alcun dato personale. Entrambe le cose si possono disattivare nel suo menu dell'area di notifica.",
+     "Ele inicia com o Windows (uma entrada Run no registro do seu usuário) e procura atualizações próprias no GitHub uma vez por dia; nenhum dado pessoal é enviado. As duas coisas podem ser desativadas no menu da bandeja.",
+     "Он запускается вместе с Windows (запись Run в реестре вашего пользователя) и раз в день проверяет на GitHub свои обновления; личные данные не отправляются. И то и другое можно отключить в его меню в области уведомлений.",
+     "Windows와 함께 시작되며(사용자 레지스트리의 Run 항목) 하루에 한 번 GitHub에서 자체 업데이트를 확인합니다. 개인 정보는 전송되지 않습니다. 둘 다 알림 영역 메뉴에서 끌 수 있습니다.",
+     "它随 Windows 启动（在你的用户注册表 Run 下有一项），每天在 GitHub 上检查一次自身更新；不会发送任何个人数据。两者都可以在它的通知区域菜单中关闭。",
+     "它隨 Windows 啟動（在你的使用者登錄 Run 下有一項），每天在 GitHub 上檢查一次自身更新；不會傳送任何個人資料。兩者都可以在它的通知區域選單中關閉。"],
 ];
 
 #[cfg(test)]

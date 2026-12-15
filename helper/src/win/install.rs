@@ -154,7 +154,7 @@ pub fn install(this: &Path, silent: bool) {
     if !silent {
         message(
             &format!(
-                "{} {}\n\n{}",
+                "{} {}\n\n{}\n\n{}",
                 super::tray::tr("Azeradioth Helper is installed and running:", "Der Azeradioth Helper ist installiert und läuft:"),
                 env!("CARGO_PKG_VERSION"),
                 super::tray::tr(
@@ -162,6 +162,13 @@ pub fn install(this: &Path, silent: bool) {
                      while WoW is running.\n\nPlay some music and type /reload in WoW.",
                     "Du findest ihn im Infobereich (das Symbol neben der Uhr). Er startet mit Windows und arbeitet \
                      nur, während WoW läuft.\n\nSpiel Musik ab und tippe /reload in WoW.",
+                ),
+                super::tray::tr(
+                    "It starts with Windows (an entry under Run in your user's registry) and checks GitHub for its \
+                     own updates once a day; no personal data is sent. Both can be switched off in its tray menu.",
+                    "Er startet mit Windows (ein Eintrag unter Run in deiner Registry) und prüft einmal am Tag bei \
+                     GitHub auf Updates für sich selbst; dabei werden keine persönlichen Daten gesendet. Beides lässt \
+                     sich im Tray-Menü abschalten.",
                 ),
             ),
             false,

@@ -52,7 +52,7 @@ WoW addons cannot talk to other programs. The Azeradioth Helper is a tiny, open-
 - **Music to WoW**: the helper reads the song from Windows' media controls and writes it into the addon's folder; the addon reads it from there.
 - **WoW to music**: when you press a button, the addon shows a tiny, very dark mark in the bottom-left corner of the screen for a split second. The helper reads only those few pixels, only while WoW is the active window.
 
-It never connects to the internet, needs no Spotify login, does not read or change the game's memory, and does not automate anything in the game.
+It sends no data anywhere (it only checks GitHub for its own updates, which you can switch off), needs no Spotify login, does not read or change the game's memory, and does not automate anything in the game.
 
 ## Installation
 
@@ -69,6 +69,7 @@ Windows may ask whether to run a program from the internet: the helper is open s
 
 - **Download, source code and help**: [github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)
 - **Bugs and ideas**: [GitHub issues](https://github.com/Kohoutek1337/Azeradioth/issues)
+- **Code signing policy**: [CODE_SIGNING.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/CODE_SIGNING.md) · **Privacy policy**: [PRIVACY.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/PRIVACY.md)
 - **Changelog**: [CHANGELOG.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/CHANGELOG.md)
 - **How it works** in detail: [PROTOCOL.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/docs/PROTOCOL.md)
 

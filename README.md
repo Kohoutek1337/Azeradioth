@@ -16,6 +16,8 @@ Got the addon from CurseForge? Then this is all you need: double-click it **once
 [All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)
 <!-- download:end -->
 
+[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
+
 <p align="center"><img src="brand/radio_ingame.gif" width="520" alt="The optional Car Radio skin"></p>
 
 ## Install
@@ -89,12 +91,13 @@ WoW addons run in a sandbox: no internet, no other programs, no files at runtime
 ## Security and privacy
 
 The helper:
-- never connects to the internet and needs no Spotify login,
+- connects to the internet only to check GitHub for its own updates (see below), and needs no Spotify login,
 - does not read or modify game memory, inject anything or send keys to WoW,
 - does not automate anything in the game: it only reacts to clicks on Azeradioth's own buttons,
 - reads the song from Windows' media controls, the volume of the music app (Windows' volume mixer), and the pixel strip,
 - changes only the music app's volume (when you ask, or for TA), and puts it back when WoW closes,
 - writes only inside `Interface\AddOns\Azeradioth` and `%LOCALAPPDATA%\Azeradioth`,
+- checks GitHub for its own updates once a day, while WoW isn't running, and installs them after checking their SHA-256 checksum; nothing about you or your music is sent (tray menu > More > *Update automatically* switches this off),
 - adds one autostart entry: `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\AzeradiothHelper` (switch it off in the tray menu),
 - shows an icon in the tray while it runs.
 
@@ -106,7 +109,7 @@ gh attestation verify AzeradiothHelper.exe --repo Kohoutek1337/Azeradioth
 
 **Blizzard's rules**: Blizzard has not approved third-party programs like this one. The helper reads screen pixels the addon draws itself and does not interact with the game, but use it at your own discretion.
 
-## Install
+## Install (details)
 
 1. Install the addon (CurseForge, or unzip `v.X.Y.Z-Azeradioth-with-Helper.zip` into `_forever_\Interface\AddOns`).
 2. Put `AzeradiothHelper.exe` into `Interface\AddOns\Azeradioth\Helper\` (already there in the *with-Helper* ZIP).
@@ -169,5 +172,8 @@ brand/                  icon, Car Radio textures, LCD font and display animation
 **Actions > CurseForge game versions** lists all ids.
 
 ## License
+
+See also: [Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
+
 
 MIT, see [LICENSE](LICENSE). Not affiliated with Spotify, Apple, Amazon, TIDAL, Deezer, Pioneer or Blizzard Entertainment. All artwork (icon, radio, display animations, LCD font) is original.
