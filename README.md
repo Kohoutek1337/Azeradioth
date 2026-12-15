@@ -16,7 +16,7 @@ Got the addon from CurseForge? Then this is all you need: double-click it **once
 [All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)
 <!-- download:end -->
 
-[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md)
+[Code signing policy](CODE_SIGNING.md) · [Privacy policy](PRIVACY.md) · Code signing: free code signing by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org) (applied for; releases are unsigned until then)
 
 <p align="center"><img src="brand/radio_ingame.gif" width="520" alt="The optional Car Radio skin"></p>
 
