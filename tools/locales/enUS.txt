@@ -1,0 +1,188 @@
+Parchment
+Midnight Glass
+Class color
+Custom
+Card
+Bar
+Text only
+Chat tab bar
+Car Radio
+Theme default
+Thin line
+WoW tooltip
+None
+White
+Gold
+Theme title
+Theme accent
+Group or guild
+Party
+Raid
+Guild
+Say
+Click to jump
+Previous
+Play / Pause
+Next
+Shuffle: on
+Shuffle: off
+Volume: %d%%
+Volume
+Click: slider   Scroll: louder / quieter
+Helper missing: |cffffffffclick here|r
+Waiting for music...
+No music app found
+Start your music app
+Nothing playing
+Now playing:
+test
+Nothing is playing.
+Helper missing: click for the download
+Left-click: Play / Pause
+Mouse wheel: Next / Previous
+Right-click: Settings
+Drag to move
+|cffffb050Helper is preparing its files.|r Type /reload in a moment.
+type /reload to refresh the connection
+music app: %s
+Helper %s connected
+|cffffb050Helper not running.|r Start it once, then /reload.
+|cffff6060Helper not found.|r Type |cffffffff/azr helper|r for the download.
+Azeradioth needs its free helper
+WoW addons can't talk to music apps by themselves. The small Azeradioth Helper for Windows does that part, and CurseForge isn't allowed to include programs.
+1. Copy the link below (Ctrl+C) and open it in your browser.
+2. Download the |cffffffffHelper|r at the top of the page and run |cffffffffAzeradiothHelper.exe|r once.
+3. Come back and type |cffffffff/reload|r.
+Windows for now, Mac is planned.
+The Azeradioth Helper isn't running
+It normally starts with Windows and shows an icon in the tray. If you quit it or turned that off, run |cffffffffAzeradiothHelper.exe|r again (from your download), then type |cffffffff/reload|r.
+Don't have it yet? It's here:
+Your Azeradioth Helper (%s) is older than the addon (%s)
+Download the new version from the link below and run |cffffffffAzeradiothHelper.exe|r once: it replaces the old one. Then type |cffffffff/reload|r.
+Don't remind me
+The helper works.
+Downloads, help and updates:
+Type |cffffffff/azr helper|r.
+Shuffle
+Show / hide
+Share the song
+Car Radio on / off
+Macros can't be created in combat.
+Your general macro list is full.
+%d macros ready (General macros). Drag them onto your action bars.
+Colors
+click to customize
+Background
+Border
+Title
+Artist
+Accent
+Drag onto an action bar
+Helper: download & help
+Look
+Layout
+Theme
+Font
+Font size
+Scale
+Width
+Background opacity
+Idle opacity
+Reset look
+Reset position
+Chat
+Announce new songs in chat
+Fade with the chat tabs (Chat tab bar)
+Chat window
+Song color in chat
+/azr np sends to
+Test announcement
+Nothing is playing yet.
+Use the Car Radio
+Back to my layout
+Body color
+Display animation
+Station row (lights up where you are)
+Knob: scroll or drag for the volume. \"What you're doing\" shows a campfire while resting, a bobber while fishing, a dragon in combat and celebrates level ups.
+Show
+Cover
+Artist (Card)
+Progress bar (click to jump)
+Time (Card)
+Playing animation
+Buttons
+Shuffle and volume buttons
+Scroll long titles
+Text shadow
+Behaviour
+Buttons only on mouseover
+Fade out until mouseover
+Hide while nothing plays
+Hide in combat
+Lock position
+Show Azeradioth
+Action bar macros
+Drag a button onto your action bars:
+Create all
+Music app
+Follow
+Now following: %s
+Automatic follows the app that plays. Also in the helper's tray menu.
+TA: music down while the game talks
+TA on (Spoken, text to speech, other addons)
+Also for talking heads
+Also for cinematics
+Music level during TA
+Test TA (4 s)
+Usage:
+Locked.
+Unlocked, drag to move.
+Chat announcements on.
+Chat announcements off.
+Music app: %s
+TA on: music goes down while the game talks.
+TA off.
+right-click the player or open Options > AddOns > Azeradioth
+/azr  show/hide  |  /azr config  |  /azr helper  download & help for the helper
+/azr np [party|raid|guild|say]  share what you're listening to
+/azr radio  Car Radio on/off  |  /azr body <color>  |  /azr anim <name>
+Next track
+Previous track
+Shuffle on / off
+Volume up
+Volume down
+Show / hide player
+Dolphin
+Dragon
+Fishing bobber
+Campfire
+Random (each song)
+What you're doing
+Volume %d%%
+Scroll, or drag up and down
+The app hasn't played anything yet.
+Pause
+Play
+Lights up where you are.
+Stations (a playlist for each) arrive in 0.6.0.
+NO HELPER
+CLICK HERE FOR HELP
+TUNING IN
+NO MUSIC APP
+START YOUR PLAYER
+NO TRACK
+TA is off (Options > Azeradioth).
+Automatic
+Browser
+PVP
+QUEST
+DUNGEON
+RAID
+CITY
+INN
+Midnight
+Graphite
+Silver
+Crimson
+Emerald
+Royal

@@ -10,6 +10,7 @@
 ## X-License: MIT
 
 HelperStatus.lua
+Locales.lua
 Link.lua
 RadioData.lua
 Azeradioth.lua

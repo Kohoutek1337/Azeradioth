@@ -1,0 +1,188 @@
+Pergament
+Mitternachtsglas
+Klassenfarbe
+Eigenes
+Karte
+Leiste
+Nur Text
+Chat-Tab-Leiste
+Autoradio
+Wie das Theme
+Dünne Linie
+WoW-Tooltip
+Keiner
+Weiß
+Gold
+Theme-Titel
+Theme-Akzent
+Gruppe oder Gilde
+Gruppe
+Schlachtzug
+Gilde
+Sagen
+Klicken zum Springen
+Zurück
+Play / Pause
+Weiter
+Zufall: an
+Zufall: aus
+Lautstärke: %d%%
+Lautstärke
+Klick: Regler   Mausrad: lauter / leiser
+Helper fehlt: |cffffffffhier klicken|r
+Warte auf Musik ...
+Keine Musik-App gefunden
+Starte deine Musik-App
+Es läuft nichts
+Läuft gerade:
+Test
+Es läuft nichts.
+Helper fehlt: klicken für den Download
+Linksklick: Play / Pause
+Mausrad: Weiter / Zurück
+Rechtsklick: Einstellungen
+Ziehen zum Verschieben
+|cffffb050Der Helper bereitet seine Dateien vor.|r Tippe gleich /reload.
+tippe /reload, um die Verbindung aufzufrischen
+Musik-App: %s
+Helper %s verbunden
+|cffffb050Helper läuft nicht.|r Starte ihn einmal, dann /reload.
+|cffff6060Helper nicht gefunden.|r Tippe |cffffffff/azr helper|r für den Download.
+Azeradioth braucht seinen kostenlosen Helper
+WoW-Addons können nicht selbst mit Musik-Apps sprechen. Das übernimmt der kleine Azeradioth Helper für Windows, und CurseForge darf keine Programme mitliefern.
+1. Kopiere den Link unten (Strg+C) und öffne ihn im Browser.
+2. Lade oben auf der Seite den |cffffffffHelper|r herunter und starte |cffffffffAzeradiothHelper.exe|r einmal.
+3. Komm zurück und tippe |cffffffff/reload|r.
+Vorerst für Windows, Mac ist geplant.
+Der Azeradioth Helper läuft nicht
+Normalerweise startet er mit Windows und zeigt ein Symbol im Infobereich. Falls du ihn beendet oder das abgeschaltet hast, starte |cffffffffAzeradiothHelper.exe|r noch einmal (aus deinem Download) und tippe dann |cffffffff/reload|r.
+Noch keinen? Hier gibt es ihn:
+Dein Azeradioth Helper (%s) ist älter als das Addon (%s)
+Lade die neue Version über den Link unten und starte |cffffffffAzeradiothHelper.exe|r einmal: Sie ersetzt die alte. Dann tippe |cffffffff/reload|r.
+Nicht mehr erinnern
+Der Helper funktioniert.
+Downloads, Hilfe und Updates:
+Tippe |cffffffff/azr helper|r.
+Zufall
+Zeigen / verbergen
+Song teilen
+Autoradio an / aus
+Im Kampf können keine Makros erstellt werden.
+Deine allgemeine Makroliste ist voll.
+%d Makros bereit (Allgemeine Makros). Zieh sie auf deine Aktionsleisten.
+Farben
+klicken zum Anpassen
+Hintergrund
+Rahmen
+Titel
+Interpret
+Akzent
+Auf eine Aktionsleiste ziehen
+Helper: Download & Hilfe
+Aussehen
+Layout
+Theme
+Schrift
+Schriftgröße
+Größe
+Breite
+Hintergrund-Deckkraft
+Deckkraft im Leerlauf
+Aussehen zurücksetzen
+Position zurücksetzen
+Chat
+Neue Songs im Chat ansagen
+Mit den Chat-Tabs ausblenden (Chat-Tab-Leiste)
+Chatfenster
+Songfarbe im Chat
+/azr np sendet an
+Ansage testen
+Es läuft noch nichts.
+Autoradio verwenden
+Zurück zu meinem Layout
+Gehäusefarbe
+Display-Animation
+Senderleiste (leuchtet dort, wo du bist)
+Knopf: Mausrad oder ziehen für die Lautstärke. „Was du gerade tust“ zeigt beim Ausruhen ein Lagerfeuer, beim Angeln die Pose, im Kampf einen Drachen und feiert Stufenaufstiege.
+Anzeigen
+Cover
+Interpret (Karte)
+Fortschrittsbalken (klicken zum Springen)
+Zeit (Karte)
+Wiedergabe-Animation
+Tasten
+Zufalls- und Lautstärketasten
+Lange Titel scrollen
+Textschatten
+Verhalten
+Tasten nur bei Mauszeiger
+Ausblenden bis zum Mauszeiger
+Verbergen, wenn nichts läuft
+Im Kampf verbergen
+Position sperren
+Azeradioth anzeigen
+Makros für die Aktionsleisten
+Zieh einen Knopf auf deine Aktionsleisten:
+Alle erstellen
+Musik-App
+Folgen
+Folgt gerade: %s
+Automatisch folgt der App, die gerade spielt. Auch im Tray-Menü des Helpers.
+TA: Musik leiser, wenn das Spiel spricht
+TA an (Spoken, Sprachausgabe, andere Addons)
+Auch bei sprechenden Köpfen
+Auch bei Zwischensequenzen
+Musiklautstärke während TA
+TA testen (4 s)
+Verwendung:
+Gesperrt.
+Entsperrt, zum Verschieben ziehen.
+Chat-Ansagen an.
+Chat-Ansagen aus.
+Musik-App: %s
+TA an: Die Musik wird leiser, wenn das Spiel spricht.
+TA aus.
+Rechtsklick auf den Player oder Optionen > AddOns > Azeradioth
+/azr  zeigen/verbergen  |  /azr config  |  /azr helper  Download & Hilfe zum Helper
+/azr np [party|raid|guild|say]  teilen, was du hörst
+/azr radio  Autoradio an/aus  |  /azr body <Farbe>  |  /azr anim <Name>
+Nächster Titel
+Vorheriger Titel
+Zufall an / aus
+Lauter
+Leiser
+Player zeigen / verbergen
+Delfin
+Drache
+Angelpose
+Lagerfeuer
+Zufällig (je Song)
+Was du gerade tust
+Lautstärke %d%%
+Mausrad, oder nach oben und unten ziehen
+Die App hat noch nichts abgespielt.
+Pause
+Abspielen
+Leuchtet dort, wo du bist.
+Sender (je eine Playlist) kommen mit 0.6.0.
+KEIN HELPER
+HIER KLICKEN FÜR HILFE
+SENDERSUCHE
+KEINE MUSIK-APP
+STARTE DEINEN PLAYER
+KEIN TITEL
+TA ist aus (Optionen > Azeradioth).
+Automatisch
+Browser
+PVP
+QUEST
+DUNGEON
+SCHLACHTZUG
+STADT
+GASTHAUS
+Mitternacht
+Graphit
+Silber
+Karminrot
+Smaragd
+Königsblau

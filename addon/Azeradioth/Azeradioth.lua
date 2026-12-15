@@ -5,6 +5,7 @@
 local ADDON_NAME, A = ...
 local VERSION = "0.5.1"
 _G.Azeradioth = A
+local T = A.T
 
 local ICONS = "Interface\\AddOns\\Azeradioth\\Media\\icons.tga"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -22,8 +23,8 @@ end
 local THEMES = {
 	{ id = "cozy",       name = "Cozy",             bg = hex("1f1b28"), bgAlpha = 0.92, border = "thin",    borderColor = hex("c4a062"), title = hex("f4eee4"), artist = hex("bab0cc"), accent = hex("c4a062") },
 	{ id = "blizzard",   name = "Azeroth",          bg = hex("000000"), bgAlpha = 0.80, border = "tooltip", borderColor = hex("ffffff"), title = hex("ffd100"), artist = hex("e6e6e6"), accent = hex("ffd100") },
-	{ id = "parchment",  name = "Parchment",        bg = hex("e3cfa3"), bgAlpha = 0.95, border = "tooltip", borderColor = hex("8a6a3a"), title = hex("3b2410"), artist = hex("6b4c24"), accent = hex("7a4f1c"), noShadow = true },
-	{ id = "midnight",   name = "Midnight Glass",   bg = hex("0b0e16"), bgAlpha = 0.60, border = "none",    borderColor = hex("000000"), title = hex("ffffff"), artist = hex("9aa6bd"), accent = hex("6fb2ff") },
+	{ id = "parchment",  name = T["Parchment"],        bg = hex("e3cfa3"), bgAlpha = 0.95, border = "tooltip", borderColor = hex("8a6a3a"), title = hex("3b2410"), artist = hex("6b4c24"), accent = hex("7a4f1c"), noShadow = true },
+	{ id = "midnight",   name = T["Midnight Glass"],   bg = hex("0b0e16"), bgAlpha = 0.60, border = "none",    borderColor = hex("000000"), title = hex("ffffff"), artist = hex("9aa6bd"), accent = hex("6fb2ff") },
 	{ id = "catppuccin", name = "Catppuccin Mocha", bg = hex("1e1e2e"), bgAlpha = 0.95, border = "thin",    borderColor = hex("cba6f7"), title = hex("cdd6f4"), artist = hex("a6adc8"), accent = hex("cba6f7") },
 	{ id = "rosepine",   name = "Rose Pine",        bg = hex("191724"), bgAlpha = 0.95, border = "thin",    borderColor = hex("ebbcba"), title = hex("e0def4"), artist = hex("908caa"), accent = hex("ebbcba") },
 	{ id = "tokyo",      name = "Tokyo Night",      bg = hex("1a1b26"), bgAlpha = 0.95, border = "thin",    borderColor = hex("7aa2f7"), title = hex("c0caf5"), artist = hex("9aa5ce"), accent = hex("7aa2f7") },
@@ -31,27 +32,28 @@ local THEMES = {
 	{ id = "nord",       name = "Nord",             bg = hex("2e3440"), bgAlpha = 0.95, border = "thin",    borderColor = hex("88c0d0"), title = hex("eceff4"), artist = hex("a9b4c4"), accent = hex("88c0d0") },
 	{ id = "forest",     name = "Elwynn",           bg = hex("17241b"), bgAlpha = 0.92, border = "thin",    borderColor = hex("7fae6e"), title = hex("eef3e2"), artist = hex("a9c3a0"), accent = hex("9ccf7f") },
 	{ id = "minimal",    name = "Minimal",          bg = hex("000000"), bgAlpha = 0.00, border = "none",    borderColor = hex("000000"), title = hex("ffffff"), artist = hex("d0d0d0"), accent = hex("ffffff") },
-	{ id = "class",      name = "Class color" },
-	{ id = "custom",     name = "Custom" },
+	{ id = "class",      name = T["Class color"] },
+	{ id = "custom",     name = T["Custom"] },
 }
 local THEME_BY_ID = {}
 for _, t in ipairs(THEMES) do THEME_BY_ID[t.id] = t end
 
 local LAYOUTS = {
-	{ id = "card", name = "Card" },
-	{ id = "bar",  name = "Bar" },
-	{ id = "text", name = "Text only" },
-	{ id = "chat", name = "Chat tab bar" },
-	{ id = "radio", name = "Car Radio" },
+	{ id = "card", name = T["Card"] },
+	{ id = "bar",  name = T["Bar"] },
+	{ id = "text", name = T["Text only"] },
+	{ id = "chat", name = T["Chat tab bar"] },
+	{ id = "radio", name = T["Car Radio"] },
 }
 local BORDERS = {
-	{ id = "theme",   name = "Theme default" },
-	{ id = "thin",    name = "Thin line" },
-	{ id = "tooltip", name = "WoW tooltip" },
-	{ id = "none",    name = "None" },
+	{ id = "theme",   name = T["Theme default"] },
+	{ id = "thin",    name = T["Thin line"] },
+	{ id = "tooltip", name = T["WoW tooltip"] },
+	{ id = "none",    name = T["None"] },
 }
 local FONTS = {
-	{ id = "friz",    name = "Friz Quadrata (WoW)", path = "Fonts\\FRIZQT__.TTF" },
+	-- the game's own font: in Russian, Korean and Chinese clients it has their letters
+	{ id = "friz",    name = "Friz Quadrata (WoW)", path = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF" },
 	{ id = "arialn",  name = "Arial Narrow (chat)", path = "Fonts\\ARIALN.TTF" },
 	{ id = "morpheus", name = "Morpheus",           path = "Fonts\\MORPHEUS.TTF" },
 	{ id = "skurri",  name = "Skurri",              path = "Fonts\\SKURRI.TTF" },
@@ -59,17 +61,17 @@ local FONTS = {
 local FONT_BY_ID = {}
 for _, f in ipairs(FONTS) do FONT_BY_ID[f.id] = f end
 local SONG_COLORS = {
-	{ id = "white",  name = "White" },
-	{ id = "gold",   name = "Gold" },
-	{ id = "theme",  name = "Theme title" },
-	{ id = "accent", name = "Theme accent" },
+	{ id = "white",  name = T["White"] },
+	{ id = "gold",   name = T["Gold"] },
+	{ id = "theme",  name = T["Theme title"] },
+	{ id = "accent", name = T["Theme accent"] },
 }
 local NP_CHANNELS = {
-	{ id = "auto",  name = "Group or guild" },
-	{ id = "PARTY", name = "Party" },
-	{ id = "RAID",  name = "Raid" },
-	{ id = "GUILD", name = "Guild" },
-	{ id = "SAY",   name = "Say" },
+	{ id = "auto",  name = T["Group or guild"] },
+	{ id = "PARTY", name = T["Party"] },
+	{ id = "RAID",  name = T["Raid"] },
+	{ id = "GUILD", name = T["Guild"] },
+	{ id = "SAY",   name = T["Say"] },
 }
 
 local defaults = {
@@ -200,7 +202,7 @@ progress:SetScript("OnEnter", function(self)
 	if not A.state then return end
 	GameTooltip:SetOwner(self, "ANCHOR_TOP")
 	GameTooltip:SetText(fmtTime(A:Position()) .. " / " .. fmtTime(A.state.duration))
-	GameTooltip:AddLine("Click to jump", 1, 1, 1)
+	GameTooltip:AddLine(T["Click to jump"], 1, 1, 1)
 	GameTooltip:Show()
 end)
 progress:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -238,16 +240,16 @@ local function MakeButton(icon, label, onClick)
 	b.icon:SetAlpha(0.85)
 	return b
 end
-local btnPrev = MakeButton(I.PREV, "Previous", function() A:Send(CMD.PREV) end)
-local btnPlay = MakeButton(I.PLAY, "Play / Pause", function() A:Send(CMD.PLAY_PAUSE) end)
-local btnNext = MakeButton(I.NEXT, "Next", function() A:Send(CMD.NEXT) end)
+local btnPrev = MakeButton(I.PREV, T["Previous"], function() A:Send(CMD.PREV) end)
+local btnPlay = MakeButton(I.PLAY, T["Play / Pause"], function() A:Send(CMD.PLAY_PAUSE) end)
+local btnNext = MakeButton(I.NEXT, T["Next"], function() A:Send(CMD.NEXT) end)
 local btnShuffle = MakeButton(I.SHUFFLE, function()
-	return A.state and A.state.shuffle and "Shuffle: on" or "Shuffle: off"
+	return A.state and A.state.shuffle and T["Shuffle: on"] or T["Shuffle: off"]
 end, function() A:Send(CMD.SHUFFLE) end)
 local volumePopup
 local btnVolume = MakeButton(I.SPEAKER, function()
 	local v = A:Volume()
-	return (v and ("Volume: %d%%"):format(v) or "Volume") .. "\n|cffffffffClick: slider   Scroll: louder / quieter|r"
+	return (v and T["Volume: %d%%"]:format(v) or T["Volume"]) .. "\n|cffffffff" .. T["Click: slider   Scroll: louder / quieter"] .. "|r"
 end, function() volumePopup:SetShown(not volumePopup:IsShown()) end)
 btnVolume:EnableMouseWheel(true)
 btnVolume:SetScript("OnMouseWheel", function(_, d)
@@ -655,14 +657,14 @@ function A:UpdateTrack()
 		return
 	end
 	if not helperOK then
-		msg:SetText("Helper missing: |cffffffffclick here|r")
+		msg:SetText(T["Helper missing: |cffffffffclick here|r"])
 	end
 	if not st then
-		title, artist = helperOK and "Waiting for music..." or "", ""
+		title, artist = helperOK and T["Waiting for music..."] or "", ""
 	elseif not st.appFound then
-		title, artist = "No music app found", "Start your music app"
+		title, artist = T["No music app found"], T["Start your music app"]
 	elseif tr.title == "" then
-		title, artist = "Nothing playing", ""
+		title, artist = T["Nothing playing"], ""
 	else
 		title, artist = tr.title, tr.artist
 	end
@@ -699,19 +701,19 @@ local function Announce(isTest)
 	if not song then return end
 	local cf = _G["ChatFrame" .. (db.chatFrame or 1)] or DEFAULT_CHAT_FRAME
 	local a = Theme().accent
-	cf:AddMessage(("|cff%02x%02x%02x[Azeradioth]|r Now playing: %s%s|r%s"):format(
+	cf:AddMessage(("|cff%02x%02x%02x[Azeradioth]|r " .. T["Now playing:"] .. " %s%s|r%s"):format(
 		floor(a[1] * 255), floor(a[2] * 255), floor(a[3] * 255), SongColorCode(), song,
-		isTest and " |cff888888(test)|r" or ""))
+		isTest and (" |cff888888(" .. T["test"] .. ")|r") or ""))
 end
 
 local function NowPlaying(channel)
 	local song = SongText()
-	if not song then Print("Nothing is playing.") return end
+	if not song then Print(T["Nothing is playing."]) return end
 	channel = (channel and channel ~= "" and channel:upper()) or db.npChannel
 	if channel == "AUTO" or channel == "auto" then
 		channel = IsInRaid() and "RAID" or IsInGroup() and "PARTY" or IsInGuild() and "GUILD" or nil
 	end
-	local text = "Now playing: " .. song
+	local text = T["Now playing:"] .. " " .. song
 	if not channel then Print(text) return end
 	SendChatMessage(text, channel)
 end
@@ -764,11 +766,11 @@ card:SetScript("OnEnter", function(self)
 		GameTooltip:AddLine(fmtTime(A:Position()) .. " / " .. fmtTime(A.state.duration), 0.8, 0.8, 0.8)
 	end
 	if not A.state and A:HelperProblem() then
-		GameTooltip:AddLine("Helper missing: click for the download", 1, 0.82, 0)
-	elseif db.textClick then GameTooltip:AddLine("Left-click: Play / Pause", 1, 1, 1) end
-	if db.wheelSkip then GameTooltip:AddLine("Mouse wheel: Next / Previous", 1, 1, 1) end
-	GameTooltip:AddLine("Right-click: Settings", 1, 1, 1)
-	if not db.locked and db.layout ~= "chat" then GameTooltip:AddLine("Drag to move", 0.7, 0.7, 0.7) end
+		GameTooltip:AddLine(T["Helper missing: click for the download"], 1, 0.82, 0)
+	elseif db.textClick then GameTooltip:AddLine(T["Left-click: Play / Pause"], 1, 1, 1) end
+	if db.wheelSkip then GameTooltip:AddLine(T["Mouse wheel: Next / Previous"], 1, 1, 1) end
+	GameTooltip:AddLine(T["Right-click: Settings"], 1, 1, 1)
+	if not db.locked and db.layout ~= "chat" then GameTooltip:AddLine(T["Drag to move"], 0.7, 0.7, 0.7) end
 	GameTooltip:Show()
 end)
 card:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -863,15 +865,15 @@ end
 local function HelperText()
 	local state, s = HelperState()
 	if state == "ok" and s.pools == false then
-		return "|cffffb050Helper is preparing its files.|r Type /reload in a moment."
+		return T["|cffffb050Helper is preparing its files.|r Type /reload in a moment."]
 	elseif state == "ok" then
-		local extra = A:NeedsReload() and "  |cffffb050(type /reload to refresh the connection)|r" or ""
-		local app = A.track and A.track.app ~= "" and ("  |cff999999- music app: " .. A.track.app .. "|r") or ""
-		return ("|cff7ecc96Helper %s connected|r%s%s"):format(s.version or "?", app, extra)
+		local extra = A:NeedsReload() and ("  |cffffb050(" .. T["type /reload to refresh the connection"] .. ")|r") or ""
+		local app = A.track and A.track.app ~= "" and ("  |cff999999- " .. T["music app: %s"]:format(A.track.app) .. "|r") or ""
+		return "|cff7ecc96" .. T["Helper %s connected"]:format(s.version or "?") .. "|r" .. app .. extra
 	elseif state == "stale" then
-		return "|cffffb050Helper not running.|r Start it once, then /reload."
+		return T["|cffffb050Helper not running.|r Start it once, then /reload."]
 	end
-	return "|cffff6060Helper not found.|r Type |cffffffff/azr helper|r for the download."
+	return T["|cffff6060Helper not found.|r Type |cffffffff/azr helper|r for the download."]
 end
 
 ---------------------------------------------------------------------------
@@ -897,27 +899,24 @@ function A:HelperProblem()
 end
 
 local HELP = {
-	missing = "|cffffd100Azeradioth needs its free helper|r\n\n" ..
-		"WoW addons can't talk to music apps by themselves. The small Azeradioth Helper for Windows " ..
-		"does that part, and CurseForge isn't allowed to include programs.\n\n" ..
-		"1. Copy the link below (Ctrl+C) and open it in your browser.\n" ..
-		"2. Download the |cffffffffHelper|r at the top of the page and run |cffffffffAzeradiothHelper.exe|r once.\n" ..
-		"3. Come back and type |cffffffff/reload|r.\n\n" ..
-		"|cff999999Windows for now, Mac is planned.|r",
-	stopped = "|cffffd100The Azeradioth Helper isn't running|r\n\n" ..
-		"It normally starts with Windows and shows an icon in the tray. If you quit it or turned that off, " ..
-		"run |cffffffffAzeradiothHelper.exe|r again (from your download), then type |cffffffff/reload|r.\n\n" ..
-		"Don't have it yet? It's here:",
-	old = "|cffffd100Your Azeradioth Helper (%s) is older than the addon (%s)|r\n\n" ..
-		"Download the new version from the link below and run |cffffffffAzeradiothHelper.exe|r once: " ..
-		"it replaces the old one. Then type |cffffffff/reload|r.",
+	missing = "|cffffd100" .. T["Azeradioth needs its free helper"] .. "|r\n\n" ..
+		T["WoW addons can't talk to music apps by themselves. The small Azeradioth Helper for Windows does that part, and CurseForge isn't allowed to include programs."] .. "\n\n" ..
+		T["1. Copy the link below (Ctrl+C) and open it in your browser."] .. "\n" ..
+		T["2. Download the |cffffffffHelper|r at the top of the page and run |cffffffffAzeradiothHelper.exe|r once."] .. "\n" ..
+		T["3. Come back and type |cffffffff/reload|r."] .. "\n\n" ..
+		"|cff999999" .. T["Windows for now, Mac is planned."] .. "|r",
+	stopped = "|cffffd100" .. T["The Azeradioth Helper isn't running"] .. "|r\n\n" ..
+		T["It normally starts with Windows and shows an icon in the tray. If you quit it or turned that off, run |cffffffffAzeradiothHelper.exe|r again (from your download), then type |cffffffff/reload|r."] .. "\n\n" ..
+		T["Don't have it yet? It's here:"],
+	old = "|cffffd100" .. T["Your Azeradioth Helper (%s) is older than the addon (%s)"] .. "|r\n\n" ..
+		T["Download the new version from the link below and run |cffffffffAzeradiothHelper.exe|r once: it replaces the old one. Then type |cffffffff/reload|r."],
 }
 
 StaticPopupDialogs = StaticPopupDialogs or {}
 StaticPopupDialogs.AZERADIOTH_HELPER = {
 	text = "%s",
 	button1 = OKAY or "OK",
-	button2 = "Don't remind me",
+	button2 = T["Don't remind me"],
 	hasEditBox = true,
 	editBoxWidth = 280,
 	OnShow = function(self)
@@ -943,17 +942,17 @@ function A:HelperHelp(force)
 	if problem == "old" then text = text:format(ver or "?", VERSION) end
 	if not problem and not force then return end
 	if not problem then
-		text = "|cff7ecc96The helper works.|r\n\nDownloads, help and updates:"
+		text = "|cff7ecc96" .. T["The helper works."] .. "|r\n\n" .. T["Downloads, help and updates:"]
 	end
 	StaticPopup_Show("AZERADIOTH_HELPER", text)
 end
 
--- at login: say so in the chat, and once (until "Don't remind me") in a window
+-- at login: say so in the chat, and once (until T["Don't remind me"]) in a window
 function A:CheckHelperSoon()
 	C_Timer.After(12, function()
 		local problem = A:HelperProblem()
 		if not problem then return end
-		Print(HelperText() .. (problem == "old" and "  Type |cffffffff/azr helper|r." or ""))
+		Print(HelperText() .. (problem == "old" and ("  " .. T["Type |cffffffff/azr helper|r."]) or ""))
 		if db.helperNagOff ~= problem and not InCombatLockdown() then A:HelperHelp() end
 	end)
 end
@@ -962,19 +961,19 @@ end
 -- Macros
 ---------------------------------------------------------------------------
 local MACROS = {
-	{ name = "Azeradioth Play", icon = "INV_Misc_Drum_01", body = "/azr play",    label = "Play / Pause", tex = I.PLAY },
-	{ name = "Azeradioth Prev", icon = "Misc_ArrowLeft",   body = "/azr prev",    label = "Previous",     tex = I.PREV },
-	{ name = "Azeradioth Next", icon = "Misc_ArrowRight",  body = "/azr next",    label = "Next",         tex = I.NEXT },
-	{ name = "Azeradioth Shuf", icon = "INV_Misc_Dice_01", body = "/azr shuffle", label = "Shuffle",      tex = I.SHUFFLE },
-	{ name = "Azeradioth Show", icon = "INV_Misc_Note_01", body = "/azr",         label = "Show / hide",  tex = I.NOTE },
-	{ name = "Azeradioth NP",   icon = "INV_Misc_Horn_01", body = "/azr np",      label = "Share the song", tex = I.SPEAKER },
-	{ name = "Azeradioth Radio", icon = "INV_Misc_Gear_01", body = "/azr radio",  label = "Car Radio on / off", tex = I.REPEAT },
+	{ name = "Azeradioth Play", icon = "INV_Misc_Drum_01", body = "/azr play",    label = T["Play / Pause"], tex = I.PLAY },
+	{ name = "Azeradioth Prev", icon = "Misc_ArrowLeft",   body = "/azr prev",    label = T["Previous"],     tex = I.PREV },
+	{ name = "Azeradioth Next", icon = "Misc_ArrowRight",  body = "/azr next",    label = T["Next"],         tex = I.NEXT },
+	{ name = "Azeradioth Shuf", icon = "INV_Misc_Dice_01", body = "/azr shuffle", label = T["Shuffle"],      tex = I.SHUFFLE },
+	{ name = "Azeradioth Show", icon = "INV_Misc_Note_01", body = "/azr",         label = T["Show / hide"],  tex = I.NOTE },
+	{ name = "Azeradioth NP",   icon = "INV_Misc_Horn_01", body = "/azr np",      label = T["Share the song"], tex = I.SPEAKER },
+	{ name = "Azeradioth Radio", icon = "INV_Misc_Gear_01", body = "/azr radio",  label = T["Car Radio on / off"], tex = I.REPEAT },
 }
 
 local function EnsureMacro(m)
 	if GetMacroIndexByName(m.name) > 0 then return true end
-	if InCombatLockdown() then Print("Macros can't be created in combat.") return false end
-	if GetNumMacros() >= (MAX_ACCOUNT_MACROS or 120) then Print("Your general macro list is full.") return false end
+	if InCombatLockdown() then Print(T["Macros can't be created in combat."]) return false end
+	if GetNumMacros() >= (MAX_ACCOUNT_MACROS or 120) then Print(T["Your general macro list is full."]) return false end
 	local ok = pcall(CreateMacro, m.name, m.icon, m.body, nil)
 	if not ok or GetMacroIndexByName(m.name) == 0 then pcall(CreateMacro, m.name, "INV_MISC_QUESTIONMARK", m.body, nil) end
 	return GetMacroIndexByName(m.name) > 0
@@ -983,7 +982,7 @@ end
 local function CreateAllMacros()
 	local n = 0
 	for _, m in ipairs(MACROS) do if EnsureMacro(m) then n = n + 1 end end
-	Print(("%d macros ready (General macros). Drag them onto your action bars."):format(n))
+	Print(T["%d macros ready (General macros). Drag them onto your action bars."]:format(n))
 end
 
 ---------------------------------------------------------------------------
@@ -1171,8 +1170,8 @@ local function Swatches(x, y)
 	f:SetPoint("TOPLEFT", x, y)
 	local fs = f:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
 	fs:SetPoint("TOPLEFT")
-	fs:SetText("Colors  |cff999999(click to customize)|r")
-	local keys = { { "bg", "Background" }, { "borderColor", "Border" }, { "title", "Title" }, { "artist", "Artist" }, { "accent", "Accent" } }
+	fs:SetText(T["Colors"] .. "  |cff999999(" .. T["click to customize"] .. ")|r")
+	local keys = { { "bg", T["Background"] }, { "borderColor", T["Border"] }, { "title", T["Title"] }, { "artist", T["Artist"] }, { "accent", T["Accent"] } }
 	local sw = {}
 	for i, k in ipairs(keys) do
 		local b = CreateFrame("Button", nil, f, "BackdropTemplate")
@@ -1216,7 +1215,7 @@ local function MacroIcons(x, y)
 		b:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
 			GameTooltip:SetText(m.label)
-			GameTooltip:AddLine("Drag onto an action bar", 1, 1, 1)
+			GameTooltip:AddLine(T["Drag onto an action bar"], 1, 1, 1)
 			GameTooltip:Show()
 		end)
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -1237,37 +1236,37 @@ local function BuildPanel()
 	helperLine:SetWidth(560)
 	helperLine:SetJustifyH("LEFT")
 	controls[#controls + 1] = { Refresh = function() helperLine:SetText(HelperText()) end }
-	Button("Helper: download & help", 420, -16, 170, function() A:HelperHelp(true) end)
+	Button(T["Helper: download & help"], 420, -16, 170, function() A:HelperHelp(true) end)
 
 	local L, R = 16, 316
 	local y = -64
-	Header("Look", L, y)
-	Cycle("Layout", L, y - 18, LAYOUTS, function() return db.layout end, function(v) db.layout = v end, true)
-	Cycle("Theme", L, y - 60, THEMES, function() return db.theme end, function(v)
+	Header(T["Look"], L, y)
+	Cycle(T["Layout"], L, y - 18, LAYOUTS, function() return db.layout end, function(v) db.layout = v end, true)
+	Cycle(T["Theme"], L, y - 60, THEMES, function() return db.theme end, function(v)
 		if v == "custom" then EnsureCustom() else db.theme = v end
 	end, true)
-	Cycle("Border", L, y - 102, BORDERS, function() return db.border end, function(v) db.border = v end, true)
-	Cycle("Font", L, y - 144, FONTS, function() return db.font end, function(v) db.font = v end, true)
+	Cycle(T["Border"], L, y - 102, BORDERS, function() return db.border end, function(v) db.border = v end, true)
+	Cycle(T["Font"], L, y - 144, FONTS, function() return db.font end, function(v) db.font = v end, true)
 	Swatches(L, y - 186)
-	Slider("Font size", L, y - 228, 8, 18, 1, function() return db.fontSize end, function(v) db.fontSize = v end, tostring, true)
-	Slider("Scale", L, y - 270, 0.5, 2, 0.05, function() return db.scale end, function(v) db.scale = v end, pct, true)
-	Slider("Width", L, y - 312, 120, 520, 5, function() return db.width[db.layout] or card.layoutWidth or 240 end,
+	Slider(T["Font size"], L, y - 228, 8, 18, 1, function() return db.fontSize end, function(v) db.fontSize = v end, tostring, true)
+	Slider(T["Scale"], L, y - 270, 0.5, 2, 0.05, function() return db.scale end, function(v) db.scale = v end, pct, true)
+	Slider(T["Width"], L, y - 312, 120, 520, 5, function() return db.width[db.layout] or card.layoutWidth or 240 end,
 		function(v) if db.layout ~= "chat" then db.width[db.layout] = v end end, tostring, true)
-	Slider("Background opacity", L, y - 354, 0, 1, 0.05, function() return db.bgAlpha or Theme().bgAlpha or 0.9 end,
+	Slider(T["Background opacity"], L, y - 354, 0, 1, 0.05, function() return db.bgAlpha or Theme().bgAlpha or 0.9 end,
 		function(v) db.bgAlpha = v end, pct, false)
-	Slider("Idle opacity", L, y - 396, 0.05, 1, 0.05, function() return db.idleAlpha end, function(v) db.idleAlpha = v end, pct, false)
-	Button("Reset look", L, y - 442, 100, function()
+	Slider(T["Idle opacity"], L, y - 396, 0.05, 1, 0.05, function() return db.idleAlpha end, function(v) db.idleAlpha = v end, pct, false)
+	Button(T["Reset look"], L, y - 442, 100, function()
 		db.layout, db.theme, db.border, db.font, db.fontSize, db.bgAlpha, db.scale = "card", "cozy", "theme", "friz", 12, nil, 1
 		db.width = { card = 250, bar = 300, text = 280 }
 		Changed(true)
 	end)
-	Button("Reset position", L + 106, y - 442, 110, function() db.point = nil; ApplyPosition() end)
+	Button(T["Reset position"], L + 106, y - 442, 110, function() db.point = nil; ApplyPosition() end)
 
 	local cy = y - 484
-	Header("Chat", L, cy)
-	Check("Announce new songs in chat", L, cy - 20, "announce", false)
-	Check("Fade with the chat tabs (Chat tab bar)", L, cy - 44, "chatFade", false)
-	Cycle("Chat window", L, cy - 72, function()
+	Header(T["Chat"], L, cy)
+	Check(T["Announce new songs in chat"], L, cy - 20, "announce", false)
+	Check(T["Fade with the chat tabs (Chat tab bar)"], L, cy - 44, "chatFade", false)
+	Cycle(T["Chat window"], L, cy - 72, function()
 		local l = {}
 		for i = 1, (NUM_CHAT_WINDOWS or 10) do
 			local name, _, _, _, _, _, shown, _, docked = GetChatWindowInfo(i)
@@ -1276,67 +1275,70 @@ local function BuildPanel()
 		if #l == 0 then l[1] = { id = 1, name = "1" } end
 		return l
 	end, function() return db.chatFrame end, function(v) db.chatFrame = v end, true)
-	Cycle("Song color in chat", L, cy - 114, SONG_COLORS, function() return db.songColor end, function(v) db.songColor = v end, false)
-	Cycle("/azr np sends to", L, cy - 156, NP_CHANNELS, function() return db.npChannel end, function(v) db.npChannel = v end, false)
-	Button("Test announcement", L, cy - 202, 140, function()
-		if SongText() then Announce(true) else Print("Nothing is playing yet.") end
+	Cycle(T["Song color in chat"], L, cy - 114, SONG_COLORS, function() return db.songColor end, function(v) db.songColor = v end, false)
+	Cycle(T["/azr np sends to"], L, cy - 156, NP_CHANNELS, function() return db.npChannel end, function(v) db.npChannel = v end, false)
+	Button(T["Test announcement"], L, cy - 202, 140, function()
+		if SongText() then Announce(true) else Print(T["Nothing is playing yet."]) end
 	end)
 
 	local ry2 = cy - 244
-	Header("Car Radio  |cff999999(layout)|r", L, ry2)
-	Button("Use the Car Radio", L, ry2 - 22, 130, function() ToggleRadio(true) end)
-	Button("Back to " .. "my layout", L + 136, ry2 - 22, 120, function() ToggleRadio(false) end)
-	Cycle("Body color", L, ry2 - 50, A.RadioData.bodies, function() return db.radioBody end,
+	Header(T["Car Radio"], L, ry2)
+	Button(T["Use the Car Radio"], L, ry2 - 22, 130, function() ToggleRadio(true) end)
+	Button(T["Back to my layout"], L + 136, ry2 - 22, 120, function() ToggleRadio(false) end)
+	Cycle(T["Body color"], L, ry2 - 50, function()
+		local l = {}
+		for i, b in ipairs(A.RadioData.bodies) do l[i] = { id = b.id, name = T[b.name] } end
+		return l
+	end, function() return db.radioBody end,
 		function(v) db.radioBody = v end, true)
-	Cycle("Display animation", L, ry2 - 92, A.Radio.ANIMS, function() return db.radioAnim end,
+	Cycle(T["Display animation"], L, ry2 - 92, A.Radio.ANIMS, function() return db.radioAnim end,
 		function(v) db.radioAnim = v end, false)
-	Check("Station row (lights up where you are)", L, ry2 - 136, "radioPresets", true)
+	Check(T["Station row (lights up where you are)"], L, ry2 - 136, "radioPresets", true)
 	local radioHint = content:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
 	radioHint:SetPoint("TOPLEFT", L, ry2 - 162)
 	radioHint:SetWidth(270)
 	radioHint:SetJustifyH("LEFT")
-	radioHint:SetText("Knob: scroll or drag for the volume. \"What you're doing\" shows a campfire while resting, " ..
-		"a bobber while fishing, a dragon in combat and celebrates level ups.")
+	radioHint:SetText(T["Knob: scroll or drag for the volume. \"What you're doing\" shows a campfire while resting, a bobber while fishing, a dragon in combat and celebrates level ups."])
 	local leftEnd = ry2 - 200
 
-	Header("Show", R, y)
+	Header(T["Show"], R, y)
 	local ry = y - 20
 	local function C(label, key, layoutChange) Check(label, R, ry, key, layoutChange); ry = ry - 24 end
-	C("Cover", "showCover", true)
-	C("Artist (Card)", "showArtist", true)
-	C("Progress bar (click to jump)", "showProgress", true)
-	C("Time (Card)", "showTime", true)
-	C("Playing animation", "showState", true)
-	C("Buttons", "showButtons", true)
-	C("Shuffle and volume buttons", "showExtras", true)
-	C("Scroll long titles", "scroll", false)
-	C("Text shadow", "shadow", false)
+	C(T["Cover"], "showCover", true)
+	C(T["Artist (Card)"], "showArtist", true)
+	C(T["Progress bar (click to jump)"], "showProgress", true)
+	C(T["Time (Card)"], "showTime", true)
+	C(T["Playing animation"], "showState", true)
+	C(T["Buttons"], "showButtons", true)
+	C(T["Shuffle and volume buttons"], "showExtras", true)
+	C(T["Scroll long titles"], "scroll", false)
+	C(T["Text shadow"], "shadow", false)
 	ry = ry - 10
-	Header("Behaviour", R, ry)
+	Header(T["Behaviour"], R, ry)
 	ry = ry - 20
-	C("Buttons only on mouseover", "buttonsOnHover", false)
-	C("Fade out until mouseover", "idleFade", false)
-	C("Hide while nothing plays", "hideIdle", false)
-	C("Hide in combat", "hideCombat", false)
-	C("Left-click: Play / Pause", "textClick", false)
-	C("Mouse wheel: Next / Previous", "wheelSkip", false)
-	C("Lock position", "locked", false)
-	C("Show Azeradioth", "shown", false)
+	C(T["Buttons only on mouseover"], "buttonsOnHover", false)
+	C(T["Fade out until mouseover"], "idleFade", false)
+	C(T["Hide while nothing plays"], "hideIdle", false)
+	C(T["Hide in combat"], "hideCombat", false)
+	C(T["Left-click: Play / Pause"], "textClick", false)
+	C(T["Mouse wheel: Next / Previous"], "wheelSkip", false)
+	C(T["Lock position"], "locked", false)
+	C(T["Show Azeradioth"], "shown", false)
 	ry = ry - 10
-	Header("Action bar macros", R, ry)
+	Header(T["Action bar macros"], R, ry)
 	local hint = content:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
 	hint:SetPoint("TOPLEFT", R, ry - 18)
-	hint:SetText("Drag a button onto your action bars:")
+	hint:SetText(T["Drag a button onto your action bars:"])
 	MacroIcons(R, ry - 34)
-	Button("Create all", R, ry - 72, 90, CreateAllMacros)
-	Button("Play / Pause", R + 96, ry - 72, 90, function() A:Send(CMD.PLAY_PAUSE) end)
-	Button("Next", R + 192, ry - 72, 60, function() A:Send(CMD.NEXT) end)
+	Button(T["Create all"], R, ry - 72, 90, CreateAllMacros)
+	Button(T["Play / Pause"], R + 96, ry - 72, 90, function() A:Send(CMD.PLAY_PAUSE) end)
+	Button(T["Next"], R + 192, ry - 72, 60, function() A:Send(CMD.NEXT) end)
 
 	ry = ry - 110
-	Header("Music app", R, ry)
-	Cycle("Follow", R, ry - 18, function()
+	Header(T["Music app"], R, ry)
+	Cycle(T["Follow"], R, ry - 18, function()
 		local l = {}
-		for i, name in ipairs(A.PLAYERS) do l[i] = { id = i - 1, name = name } end
+		for i, name in ipairs(A.PLAYERS) do l[i] = { id = i - 1, name = T[name] } end
 		return l
 	end, function() return A.state and A.state.pref or 0 end, function(v)
 		A:Send(CMD.PLAYER, v)
@@ -1348,19 +1350,19 @@ local function BuildPanel()
 	appLine:SetJustifyH("LEFT")
 	controls[#controls + 1] = { Refresh = function()
 		local app = A.track and A.track.app ~= "" and A.track.app
-		appLine:SetText(app and ("Now following: |cffffffff" .. app .. "|r") or
-			"Automatic follows the app that plays. Also in the helper's tray menu.")
+		appLine:SetText(app and T["Now following: %s"]:format("|cffffffff" .. app .. "|r") or
+			T["Automatic follows the app that plays. Also in the helper's tray menu."])
 	end }
 
 	ry = ry - 84
-	Header("TA: music down while the game talks", R, ry)
+	Header(T["TA: music down while the game talks"], R, ry)
 	ry = ry - 20
-	C("TA on (Spoken, text to speech, other addons)", "duck", false)
-	C("Also for talking heads", "duckTalking", false)
-	C("Also for cinematics", "duckCinematic", false)
-	Slider("Music level during TA", R, ry - 4, 0, 80, 5, function() return db.duckLevel end,
+	C(T["TA on (Spoken, text to speech, other addons)"], "duck", false)
+	C(T["Also for talking heads"], "duckTalking", false)
+	C(T["Also for cinematics"], "duckCinematic", false)
+	Slider(T["Music level during TA"], R, ry - 4, 0, 80, 5, function() return db.duckLevel end,
 		function(v) db.duckLevel = v end, function(v) return v .. "%" end, false)
-	Button("Test TA (4 s)", R, ry - 50, 110, function() A.TA:Test() end)
+	Button(T["Test TA (4 s)"], R, ry - 50, 110, function() A.TA:Test() end)
 	ry = ry - 76
 
 	content:SetHeight(max(-ry + 20, -leftEnd + 20))
@@ -1407,11 +1409,11 @@ SlashCmdList.AZERADIOTH = function(text)
 	elseif cmd == "repeat" then A:Send(CMD.REPEAT)
 	elseif cmd == "vol" or cmd == "volume" then
 		local v = tonumber(arg)
-		if v then A:SetVolume(v, true) else Print("Usage: /azr vol 0-100") end
+		if v then A:SetVolume(v, true) else Print(T["Usage:"] .. " /azr vol 0-100") end
 	elseif cmd == "np" then NowPlaying(arg)
 	elseif cmd == "lock" or cmd == "unlock" then
 		db.locked = cmd == "lock"
-		Print(db.locked and "Locked." or "Unlocked, drag to move.")
+		Print(db.locked and T["Locked."] or T["Unlocked, drag to move."])
 	elseif cmd == "layout" and arg ~= "" then
 		for _, l in ipairs(LAYOUTS) do if l.id == arg:lower() then db.layout = l.id end end
 		ApplyLayout(); ApplyPosition()
@@ -1421,12 +1423,12 @@ SlashCmdList.AZERADIOTH = function(text)
 		ApplyLayout()
 	elseif cmd == "scale" then
 		local v = tonumber(arg)
-		if v and v >= 0.5 and v <= 2 then db.scale = v; ApplyLayout() else Print("Usage: /azr scale 0.5 - 2") end
+		if v and v >= 0.5 and v <= 2 then db.scale = v; ApplyLayout() else Print(T["Usage:"] .. " /azr scale 0.5 - 2") end
 	elseif cmd == "reset" then db.point = nil; ApplyPosition()
 	elseif cmd == "macros" then CreateAllMacros()
 	elseif cmd == "announce" then
 		db.announce = not db.announce
-		Print("Chat announcements " .. (db.announce and "on" or "off") .. ".")
+		Print(db.announce and T["Chat announcements on."] or T["Chat announcements off."])
 	elseif cmd == "radio" then ToggleRadio()
 	elseif cmd == "body" or cmd == "color" then
 		local found
@@ -1434,7 +1436,7 @@ SlashCmdList.AZERADIOTH = function(text)
 		if found then db.radioBody = found; ApplyLayout() else
 			local names = {}
 			for _, b in ipairs(A.RadioData.bodies) do names[#names + 1] = b.id end
-			Print("Usage: /azr body " .. table.concat(names, "|"))
+			Print(T["Usage:"] .. " /azr body " .. table.concat(names, "|"))
 		end
 	elseif cmd == "anim" then
 		local found
@@ -1442,7 +1444,7 @@ SlashCmdList.AZERADIOTH = function(text)
 		if found then db.radioAnim = found else
 			local names = {}
 			for _, a in ipairs(A.Radio.ANIMS) do names[#names + 1] = a.id end
-			Print("Usage: /azr anim " .. table.concat(names, "|"))
+			Print(T["Usage:"] .. " /azr anim " .. table.concat(names, "|"))
 		end
 	elseif cmd == "player" or cmd == "app" then
 		local want = arg:lower():gsub("%s", "")
@@ -1451,16 +1453,16 @@ SlashCmdList.AZERADIOTH = function(text)
 			if want ~= "" and (n == want or (want == "auto" and i == 1) or n:find(want, 1, true) == 1) then
 				A:Send(CMD.PLAYER, i - 1)
 				if A.state then A.state.pref = i - 1 end
-				Print("Music app: " .. name)
+				Print(T["Music app: %s"]:format(T[name]))
 				return
 			end
 		end
-		Print("Usage: /azr player auto|spotify|apple|amazon|tidal|deezer|browser")
+		Print(T["Usage:"] .. " /azr player auto|spotify|apple|amazon|tidal|deezer|browser")
 	elseif cmd == "ta" or cmd == "duck" then
 		if arg == "test" then A.TA:Test()
 		else
 			db.duck = not db.duck
-			Print("TA (music down while the game talks) " .. (db.duck and "on" or "off") .. ".")
+			Print(db.duck and T["TA on: music goes down while the game talks."] or T["TA off."])
 		end
 	elseif cmd == "status" then Print(HelperText())
 	elseif cmd == "helper" or cmd == "download" then A:HelperHelp(true)
@@ -1469,26 +1471,26 @@ SlashCmdList.AZERADIOTH = function(text)
 		Print(("nonce %d, frame %d, record %d, %s"):format(L.nonce, L.frame, L.record,
 			A.state and ("state ok, playing " .. tostring(A.state.playing)) or "no state yet"))
 	else
-		Print("v" .. VERSION .. " - right-click the player or open Options > AddOns > Azeradioth")
-		Print("/azr  show/hide  |  /azr config  |  /azr helper  download & help for the helper")
+		Print("v" .. VERSION .. " - " .. T["right-click the player or open Options > AddOns > Azeradioth"])
+		Print(T["/azr  show/hide  |  /azr config  |  /azr helper  download & help for the helper"])
 		Print("/azr play | next | prev | shuffle | repeat | vol <0-100>")
-		Print("/azr np [party|raid|guild|say]  share what you're listening to")
+		Print(T["/azr np [party|raid|guild|say]  share what you're listening to"])
 		Print("/azr layout card|bar|text|chat|radio  |  /azr theme <name>  |  /azr macros")
-		Print("/azr radio  Car Radio on/off  |  /azr body <color>  |  /azr anim <name>")
+		Print(T["/azr radio  Car Radio on/off  |  /azr body <color>  |  /azr anim <name>"])
 		Print("/azr player auto|spotify|apple|amazon|tidal|deezer|browser  |  /azr ta [test]")
 		Print("/azr announce | lock | unlock | reset | scale <0.5-2> | status | debug")
 	end
 end
 
 BINDING_HEADER_AZERADIOTH = "Azeradioth"
-BINDING_NAME_AZERADIOTH_PLAYPAUSE = "Play / Pause"
-BINDING_NAME_AZERADIOTH_NEXT = "Next track"
-BINDING_NAME_AZERADIOTH_PREV = "Previous track"
-BINDING_NAME_AZERADIOTH_SHUFFLE = "Shuffle on / off"
-BINDING_NAME_AZERADIOTH_VOLUP = "Volume up"
-BINDING_NAME_AZERADIOTH_VOLDOWN = "Volume down"
-BINDING_NAME_AZERADIOTH_TOGGLE = "Show / hide player"
-BINDING_NAME_AZERADIOTH_RADIO = "Car Radio on / off"
+BINDING_NAME_AZERADIOTH_PLAYPAUSE = T["Play / Pause"]
+BINDING_NAME_AZERADIOTH_NEXT = T["Next track"]
+BINDING_NAME_AZERADIOTH_PREV = T["Previous track"]
+BINDING_NAME_AZERADIOTH_SHUFFLE = T["Shuffle on / off"]
+BINDING_NAME_AZERADIOTH_VOLUP = T["Volume up"]
+BINDING_NAME_AZERADIOTH_VOLDOWN = T["Volume down"]
+BINDING_NAME_AZERADIOTH_TOGGLE = T["Show / hide player"]
+BINDING_NAME_AZERADIOTH_RADIO = T["Car Radio on / off"]
 function Azeradioth_ToggleRadio() ToggleRadio() end
 
 function Azeradioth_Command(cmd) A:Send(cmd) end

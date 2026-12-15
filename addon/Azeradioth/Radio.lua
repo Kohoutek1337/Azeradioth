@@ -3,12 +3,16 @@
 -- Textures and the display animations come from RadioData.lua (brand/radio_assets.py).
 
 local _, A = ...
+local T = A.T
 local R = {}
 A.Radio = R
 
 local MEDIA = "Interface\\AddOns\\Azeradioth\\Media\\Radio\\"
 local FONT = MEDIA .. "lcd.ttf"
-local FALLBACK = "Fonts\\ARIALN.TTF"
+-- for titles our display font can't show (Cyrillic, Korean, Chinese, ...): the game's own font,
+-- which in those clients has their letters
+local FALLBACK = (GetLocale and GetLocale():match("^[kz][oh]") or GetLocale and GetLocale() == "ruRU")
+	and (STANDARD_TEXT_FONT or "Fonts\\ARIALN.TTF") or "Fonts\\ARIALN.TTF"
 local K = 0.5                               -- UI units per texture pixel
 local floor, min, max, abs, sin, cos, rad = math.floor, math.min, math.max, math.abs, math.sin, math.cos, math.rad
 local LEDS = 27
@@ -16,12 +20,12 @@ local FRAME_TIME = 0.09
 local LEVEL = { { 0x1f / 255, 0x6f / 255, 0x90 / 255 }, { 0x4f / 255, 0xbf / 255, 0xe3 / 255 }, { 0xb8 / 255, 0xf4 / 255, 0xff / 255 } }
 local LOOPS = { "dolphin", "dragon", "bobber", "campfire" }
 R.ANIMS = {
-	{ id = "dolphin",     name = "Dolphin" },
-	{ id = "dragon",      name = "Dragon" },
-	{ id = "bobber",      name = "Fishing bobber" },
-	{ id = "campfire",    name = "Campfire" },
-	{ id = "random",      name = "Random (each song)" },
-	{ id = "situational", name = "What you're doing" },
+	{ id = "dolphin",     name = T["Dolphin"] },
+	{ id = "dragon",      name = T["Dragon"] },
+	{ id = "bobber",      name = T["Fishing bobber"] },
+	{ id = "campfire",    name = T["Campfire"] },
+	{ id = "random",      name = T["Random (each song)"] },
+	{ id = "situational", name = T["What you're doing"] },
 }
 R.PRESETS = { "PVP", "QUEST", "DUNGEON", "RAID", "CITY", "INN" }
 
@@ -114,7 +118,9 @@ local function SetMarquee(m, text, level)
 	if m.text == s and m.level == level then return end
 	m.text, m.level = s, level
 	if plain then
-		m.fs:SetFont(FALLBACK, m.k == 2 and 11 * p or 7 * p, "")
+		if not m.fs:SetFont(FALLBACK, m.k == 2 and 11 * p or 7 * p, "") and STANDARD_TEXT_FONT then
+			m.fs:SetFont(STANDARD_TEXT_FONT, m.k == 2 and 11 * p or 7 * p, "")
+		end
 	else
 		m.fs:SetFont(FONT, 8 * p * m.k, "")
 	end
@@ -212,15 +218,15 @@ function R:Build(card)
 			self.dragValue = value
 			A:SetVolume(value)
 		end
-		if GameTooltip:IsOwned(self) then GameTooltip:SetText(("Volume %d%%"):format(value)) end
+		if GameTooltip:IsOwned(self) then GameTooltip:SetText(T["Volume %d%%"]:format(value)) end
 	end)
 	f.knob:SetScript("OnEnter", function(self)
 		GameTooltip:SetOwner(self, "ANCHOR_TOP")
 		local vol = A:Volume()
-		GameTooltip:SetText(vol and ("Volume %d%%"):format(vol) or "Volume")
-		GameTooltip:AddLine("Scroll, or drag up and down", 1, 1, 1)
+		GameTooltip:SetText(vol and T["Volume %d%%"]:format(vol) or T["Volume"])
+		GameTooltip:AddLine(T["Scroll, or drag up and down"], 1, 1, 1)
 		if A.state and A.state.volume == nil and A.state.appFound then
-			GameTooltip:AddLine("The app hasn't played anything yet.", 0.7, 0.7, 0.7)
+			GameTooltip:AddLine(T["The app hasn't played anything yet."], 0.7, 0.7, 0.7)
 		end
 		GameTooltip:Show()
 	end)
@@ -228,11 +234,11 @@ function R:Build(card)
 
 	-- transport buttons
 	f.buttons = {
-		Button(0, 0, 1, 1, function() A:Send(A.CMD.PREV) end, "Previous"),
+		Button(0, 0, 1, 1, function() A:Send(A.CMD.PREV) end, T["Previous"]),
 		Button(0, 0, 1, 1, function() A:Send(A.CMD.PLAY_PAUSE) end, function()
-			return A.state and A.state.playing and "Pause" or "Play"
+			return A.state and A.state.playing and T["Pause"] or T["Play"]
 		end),
-		Button(0, 0, 1, 1, function() A:Send(A.CMD.NEXT) end, "Next"),
+		Button(0, 0, 1, 1, function() A:Send(A.CMD.NEXT) end, T["Next"]),
 	}
 	for _, b in ipairs(f.buttons) do
 		b:SetHighlightTexture(MEDIA .. "btn_hi.tga", "ADD")
@@ -249,9 +255,9 @@ function R:Build(card)
 		b:EnableMouse(true)
 		b:SetScript("OnEnter", function(self)
 			GameTooltip:SetOwner(self, "ANCHOR_TOP")
-			GameTooltip:SetText(i .. "  " .. name)
-			GameTooltip:AddLine("Lights up where you are.", 1, 1, 1)
-			GameTooltip:AddLine("Stations (a playlist for each) arrive in 0.6.0.", 0.7, 0.7, 0.7, true)
+			GameTooltip:SetText(i .. "  " .. T[name])
+			GameTooltip:AddLine(T["Lights up where you are."], 1, 1, 1)
+			GameTooltip:AddLine(T["Stations (a playlist for each) arrive in 0.6.0."], 0.7, 0.7, 0.7, true)
 			GameTooltip:Show()
 		end)
 		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
@@ -438,13 +444,13 @@ function R:Update()
 	local st, tr = A.state, A.track
 	local title, artist
 	if not A.helperOK then
-		title, artist = "NO HELPER", "CLICK HERE FOR HELP"
+		title, artist = T["NO HELPER"], T["CLICK HERE FOR HELP"]
 	elseif not st then
-		title, artist = "TUNING IN", ""
+		title, artist = T["TUNING IN"], ""
 	elseif not st.appFound then
-		title, artist = "NO MUSIC APP", "START YOUR PLAYER"
+		title, artist = T["NO MUSIC APP"], T["START YOUR PLAYER"]
 	elseif tr.title == "" then
-		title, artist = "NO TRACK", tr.app or ""
+		title, artist = T["NO TRACK"], tr.app or ""
 	else
 		title, artist = tr.title, tr.artist
 	end
@@ -561,7 +567,7 @@ function R:OnUpdate(elapsed)
 end
 
 ---------------------------------------------------------------------------
--- Game moments for the "What you're doing" animation
+-- Game moments for the T["What you're doing"] animation
 ---------------------------------------------------------------------------
 local FISHING = { [7620] = true, [7731] = true, [7732] = true, [18248] = true, [33095] = true, [51294] = true,
 	[88868] = true, [110410] = true, [131474] = true }

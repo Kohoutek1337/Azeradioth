@@ -9,6 +9,8 @@ Needs: pip install lupa
 import pathlib
 import sys
 
+import os
+LOCALE = os.environ.get('AZR_LOCALE', 'enUS')
 import lupa
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -198,6 +200,7 @@ StaticPopup_Show = function(name, text) table.insert(__POPUPS, text); local d = 
   d.OnShow({ editBox = eb }); d.EditBoxOnTextChanged(eb); assert(eb.t:find("github.com/Kohoutek1337/Azeradioth"))
   d.OnCancel(nil, nil, "clicked") end
 InCombatLockdown = function() return false end
+GetLocale = function() return "__AZR_LOCALE__" end
 IsResting = function() return __RESTING or false end
 IsInInstance = function() return __INSTANCE ~= nil, __INSTANCE or "none" end
 GetZoneText = function() return "Elwynn Forest" end
@@ -234,7 +237,7 @@ end
 
 def main():
     L = lupa.LuaRuntime(unpack_returned_tuples=True)
-    L.execute(MOCK)
+    L.execute(MOCK.replace("__AZR_LOCALE__", LOCALE))
     files = L.eval("__FILES")
     py_files = {}
 
@@ -246,7 +249,7 @@ def main():
     helper = Helper(FileProxy())
     ns = L.table()
     loader = L.eval("function(src, name, ns) local f = assert(load(src, name)); f('Azeradioth', ns) end")
-    for name in ("HelperStatus.lua", "Link.lua", "RadioData.lua", "Azeradioth.lua", "Radio.lua", "Duck.lua"):
+    for name in ("HelperStatus.lua", "Locales.lua", "Link.lua", "RadioData.lua", "Azeradioth.lua", "Radio.lua", "Duck.lua"):
         loader((ADDON / name).read_text(encoding="utf-8"), name, ns)
     L.execute('AzeradiothHelperStatus = { version = "0.4.0", heartbeat = __TIME, pools = true }')
     fire = L.eval("__fire")
@@ -335,7 +338,7 @@ def main():
         slash(cmd)
         run(0.1)
     sent = L.eval("__SENT")
-    assert any("Now playing: Next Song - Other Band" in sent[i] for i in range(1, len(sent) + 1)), list(sent.values())
+    assert any(("Now playing: " if LOCALE == "enUS" else "") + "Next Song - Other Band" in sent[i] for i in range(1, len(sent) + 1)), list(sent.values())
     # every settings control
     clicked = 0
     for f in list(L.eval("__FRAMES").values()):
@@ -475,7 +478,8 @@ def main():
     L.execute('AzeradiothHelperStatus = { version = "0.4.0", heartbeat = time(), pools = true }')
     assert ns.HelperProblem(ns)[0] == "old"
     ns.HelperHelp(ns)
-    assert "older" in L.eval("__POPUPS")[len(L.eval("__POPUPS"))]
+    if LOCALE == "enUS":
+        assert "older" in L.eval("__POPUPS")[len(L.eval("__POPUPS"))]
     print("helper help ok")
     print("ALL ADDON TESTS PASSED")
 

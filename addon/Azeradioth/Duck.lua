@@ -5,6 +5,7 @@
 -- Other addons can ask for it:  Azeradioth:Duck("MyAddon", true) ... Azeradioth:Duck("MyAddon", false)
 
 local _, A = ...
+local T = A.T
 local Duck = { sources = {}, active = false }
 A.TA = Duck
 
@@ -41,7 +42,7 @@ function Duck:Set(source, on)
 end
 
 function Duck:Test()
-	if not self:Enabled() then A.Print("TA is off (Options > Azeradioth).") return end
+	if not self:Enabled() then A.Print(T["TA is off (Options > Azeradioth)."]) return end
 	self:Set("test", true)
 	C_Timer.After(4, function() Duck:Set("test", false) end)
 end

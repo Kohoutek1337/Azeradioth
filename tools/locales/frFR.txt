@@ -1,0 +1,188 @@
+Parchemin
+Verre de minuit
+Couleur de classe
+Personnalisé
+Carte
+Barre
+Texte seul
+Barre des onglets de discussion
+Autoradio
+Celle du thème
+Ligne fine
+Infobulle WoW
+Aucune
+Blanc
+Or
+Titre du thème
+Accent du thème
+Groupe ou guilde
+Groupe
+Raid
+Guilde
+Dire
+Cliquer pour aller à ce moment
+Précédent
+Lecture / Pause
+Suivant
+Aléatoire : activé
+Aléatoire : désactivé
+Volume : %d%%
+Volume
+Clic : curseur   Molette : plus fort / moins fort
+Helper manquant : |cffffffffclique ici|r
+En attente de musique...
+Aucune application musicale trouvée
+Lance ton application musicale
+Rien en cours
+En écoute :
+test
+Rien n'est en cours de lecture.
+Helper manquant : clique pour le téléchargement
+Clic gauche : Lecture / Pause
+Molette : Suivant / Précédent
+Clic droit : Options
+Glisser pour déplacer
+|cffffb050Le helper prépare ses fichiers.|r Tape /reload dans un instant.
+tape /reload pour rafraîchir la connexion
+application musicale : %s
+Helper %s connecté
+|cffffb050Le helper ne tourne pas.|r Lance-le une fois, puis /reload.
+|cffff6060Helper introuvable.|r Tape |cffffffff/azr helper|r pour le téléchargement.
+Azeradioth a besoin de son helper gratuit
+Les addons WoW ne peuvent pas communiquer seuls avec les applications musicales. Le petit Azeradioth Helper pour Windows s'en charge, et CurseForge n'a pas le droit d'inclure des programmes.
+1. Copie le lien ci-dessous (Ctrl+C) et ouvre-le dans ton navigateur.
+2. Télécharge le |cffffffffHelper|r en haut de la page et lance |cffffffffAzeradiothHelper.exe|r une fois.
+3. Reviens et tape |cffffffff/reload|r.
+Windows pour l'instant, Mac est prévu.
+Azeradioth Helper ne tourne pas
+Normalement, il démarre avec Windows et affiche une icône dans la zone de notification. Si tu l'as quitté ou désactivé, relance |cffffffffAzeradiothHelper.exe|r (depuis ton téléchargement), puis tape |cffffffff/reload|r.
+Tu ne l'as pas encore ? Il est ici :
+Ton Azeradioth Helper (%s) est plus ancien que l'addon (%s)
+Télécharge la nouvelle version via le lien ci-dessous et lance |cffffffffAzeradiothHelper.exe|r une fois : elle remplace l'ancienne. Puis tape |cffffffff/reload|r.
+Ne plus me le rappeler
+Le helper fonctionne.
+Téléchargements, aide et mises à jour :
+Tape |cffffffff/azr helper|r.
+Aléatoire
+Afficher / masquer
+Partager le morceau
+Autoradio activé / désactivé
+Impossible de créer des macros en combat.
+Ta liste de macros générales est pleine.
+%d macros prêtes (macros générales). Fais-les glisser sur tes barres d'action.
+Couleurs
+clique pour personnaliser
+Fond
+Bordure
+Titre
+Artiste
+Accent
+Glisser sur une barre d'action
+Helper : téléchargement et aide
+Apparence
+Disposition
+Thème
+Police
+Taille de police
+Échelle
+Largeur
+Opacité du fond
+Opacité au repos
+Réinitialiser l'apparence
+Réinitialiser la position
+Discussion
+Annoncer les nouveaux morceaux dans la discussion
+S'estomper avec les onglets (barre des onglets)
+Fenêtre de discussion
+Couleur du morceau dans la discussion
+/azr np envoie vers
+Tester l'annonce
+Rien n'est encore en lecture.
+Utiliser l'autoradio
+Revenir à ma disposition
+Couleur du boîtier
+Animation de l'écran
+Rangée de stations (s'allume selon l'endroit)
+Bouton : molette ou glisser pour le volume. « Ce que tu fais » montre un feu de camp au repos, un bouchon en pêchant, un dragon en combat et fête les montées de niveau.
+Afficher
+Pochette
+Artiste (carte)
+Barre de progression (clic pour sauter)
+Durée (carte)
+Animation de lecture
+Boutons
+Boutons aléatoire et volume
+Faire défiler les titres longs
+Ombre du texte
+Comportement
+Boutons seulement au survol
+Estomper jusqu'au survol
+Masquer quand rien ne joue
+Masquer en combat
+Verrouiller la position
+Afficher Azeradioth
+Macros pour les barres d'action
+Fais glisser un bouton sur tes barres d'action :
+Tout créer
+Application musicale
+Suivre
+Suit actuellement : %s
+Automatique suit l'application qui joue. Aussi dans le menu du helper (zone de notification).
+TA : musique plus basse quand le jeu parle
+TA activé (Spoken, synthèse vocale, autres addons)
+Aussi pour les têtes parlantes
+Aussi pour les cinématiques
+Niveau de la musique pendant le TA
+Tester le TA (4 s)
+Utilisation :
+Verrouillé.
+Déverrouillé, glisse pour déplacer.
+Annonces dans la discussion activées.
+Annonces dans la discussion désactivées.
+Application musicale : %s
+TA activé : la musique baisse quand le jeu parle.
+TA désactivé.
+clic droit sur le lecteur ou Options > AddOns > Azeradioth
+/azr  afficher/masquer  |  /azr config  |  /azr helper  téléchargement et aide du helper
+/azr np [party|raid|guild|say]  partager ce que tu écoutes
+/azr radio  autoradio on/off  |  /azr body <couleur>  |  /azr anim <nom>
+Morceau suivant
+Morceau précédent
+Aléatoire activé / désactivé
+Volume +
+Volume -
+Afficher / masquer le lecteur
+Dauphin
+Dragon
+Bouchon de pêche
+Feu de camp
+Aléatoire (à chaque morceau)
+Ce que tu fais
+Volume %d%%
+Molette, ou glisser vers le haut et le bas
+L'application n'a encore rien joué.
+Pause
+Lecture
+S'allume selon l'endroit où tu es.
+Les stations (une playlist chacune) arrivent avec la 0.6.0.
+PAS DE HELPER
+CLIQUE ICI POUR L'AIDE
+RECHERCHE
+PAS D'APPLI MUSIQUE
+LANCE TON LECTEUR
+AUCUN MORCEAU
+Le TA est désactivé (Options > Azeradioth).
+Automatique
+Navigateur
+JCJ
+QUÊTE
+DONJON
+RAID
+VILLE
+AUBERGE
+Minuit
+Graphite
+Argent
+Cramoisi
+Émeraude
+Royal
