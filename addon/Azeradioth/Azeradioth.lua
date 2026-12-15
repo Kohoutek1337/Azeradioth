@@ -901,7 +901,7 @@ local HELP = {
 		"WoW addons can't talk to music apps by themselves. The small Azeradioth Helper for Windows " ..
 		"does that part, and CurseForge isn't allowed to include programs.\n\n" ..
 		"1. Copy the link below (Ctrl+C) and open it in your browser.\n" ..
-		"2. Download |cffffffffAzeradioth ... (addon + helper)|r and run |cffffffffAzeradiothHelper.exe|r once.\n" ..
+		"2. Download the |cffffffffHelper|r at the top of the page and run |cffffffffAzeradiothHelper.exe|r once.\n" ..
 		"3. Come back and type |cffffffff/reload|r.\n\n" ..
 		"|cff999999Windows for now, Mac is planned.|r",
 	stopped = "|cffffd100The Azeradioth Helper isn't running|r\n\n" ..

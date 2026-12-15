@@ -57,8 +57,8 @@ It never connects to the internet, needs no Spotify login, does not read or chan
 ## Installation
 
 1. Install Azeradioth from CurseForge like any other addon.
-2. Open **[github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)** and click the download button at the top (*addon + helper*).
-3. Unzip it and double-click `AzeradiothHelper.exe` **once**. It installs itself, starts with Windows from now on and shows a small icon in the tray (next to the clock).
+2. Open **[github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)** and click the first download link, **Helper for Windows (AzeradiothHelper.exe)**.
+3. Double-click `AzeradiothHelper.exe` **once**. It installs itself, starts with Windows from now on and shows a small icon in the tray (next to the clock).
 4. Play some music, start WoW, type `/reload` once.
 
 Windows may ask whether to run a program from the internet: the helper is open source and every download comes with checksums and a build attestation on GitHub.

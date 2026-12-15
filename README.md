@@ -4,15 +4,25 @@
 
 Your music inside **WoW Forever**: what's playing, with cover, and play, pause, skip, jump and volume without leaving the game. Works with Spotify, Apple Music, Amazon Music, TIDAL, Deezer, YouTube Music in the browser and other players that use Windows' media controls.
 
-<p align="center"><img src="brand/radio_ingame.gif" width="520" alt="The optional Car Radio skin"></p>
-
 ## Download
 
 <!-- download:start -->
-**[⬇ Download Azeradioth 0.5.1 (addon + helper)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.1/v.0.5.1-Azeradioth-with-Helper.zip)** · alpha test version
+### [⬇ Helper 0.5.1 for Windows (AzeradiothHelper.exe)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.1/AzeradiothHelper.exe) · alpha test version
+
+Got the addon from CurseForge? Then this is all you need: double-click it **once**, then type `/reload` in WoW.
+
+**[⬇ Addon + helper 0.5.1 (ZIP)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.1/v.0.5.1-Azeradioth-with-Helper.zip)**: everything in one, for installing without CurseForge.
 
 [All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)
 <!-- download:end -->
+
+<p align="center"><img src="brand/radio_ingame.gif" width="520" alt="The optional Car Radio skin"></p>
+
+## Install
+
+**Addon from CurseForge:** download the **helper** above and double-click it **once** (if Windows warns you: *More info* → *Run anyway*). It installs itself and starts with Windows from then on. Then type `/reload` in WoW. When the addon gets a new version, it tells you in-game if the helper needs one too.
+
+**With the ZIP:**
 
 1. Close WoW and unzip into `World of Warcraft\_forever_\Interface\AddOns` (you should end up with `AddOns\Azeradioth\Azeradioth.toc`).
 2. Double-click `AddOns\Azeradioth\Helper\AzeradiothHelper.exe` **once**. If Windows warns you: *More info* → *Run anyway* (see [Security and privacy](#security-and-privacy)).

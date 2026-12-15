@@ -8,10 +8,13 @@ version = sys.argv[1]
 note = sys.argv[2] if len(sys.argv) > 2 else ""
 p = pathlib.Path(__file__).resolve().parent.parent / "README.md"
 text = p.read_text(encoding="utf-8")
+base = f"https://github.com/Kohoutek1337/Azeradioth/releases/download/v{version}"
 block = (
     "<!-- download:start -->\n"
-    f"**[⬇ Download Azeradioth {version} (addon + helper)]"
-    f"(https://github.com/Kohoutek1337/Azeradioth/releases/download/v{version}/v.{version}-Azeradioth-with-Helper.zip)**{note}\n\n"
+    f"### [⬇ Helper {version} for Windows (AzeradiothHelper.exe)]({base}/AzeradiothHelper.exe){note}\n\n"
+    "Got the addon from CurseForge? Then this is all you need: double-click it **once**, then type `/reload` in WoW.\n\n"
+    f"**[⬇ Addon + helper {version} (ZIP)]({base}/v.{version}-Azeradioth-with-Helper.zip)**: "
+    "everything in one, for installing without CurseForge.\n\n"
     "[All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)\n"
     "<!-- download:end -->"
 )
