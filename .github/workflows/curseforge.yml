@@ -1,0 +1,46 @@
+# Upload a version that is already on GitHub to CurseForge (the addon ZIP without the helper,
+# because CurseForge doesn't allow programs). Actions > "CurseForge upload" > Run workflow.
+name: CurseForge upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version on GitHub (empty = the newest release)'
+        required: false
+        default: ''
+      release_type:
+        description: 'CurseForge release type'
+        type: choice
+        options: [beta, alpha, release]
+        default: beta
+
+permissions:
+  contents: read
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
+      CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the addon ZIP from the GitHub release
+        id: v
+        run: |
+          V="${{ inputs.version }}"
+          if [ -z "$V" ]; then
+            V=$(gh release list --limit 1 --json tagName --jq '.[0].tagName' | sed 's/^v//')
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          mkdir dist
+          gh release download "v$V" --pattern "v.$V-Azeradioth.zip" --dir dist
+          python3 tools/changelog_section.py "$V" > dist/RELEASE_NOTES.md
+          ls -la dist
+      - name: Upload to CurseForge
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          python3 tools/curseforge_upload.py "dist/v.$V-Azeradioth.zip" "$V" "${{ inputs.release_type }}" dist/RELEASE_NOTES.md
