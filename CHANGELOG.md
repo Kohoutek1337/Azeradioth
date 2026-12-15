@@ -1,5 +1,17 @@
 # Azeradioth Changelog
 
+## 0.5.2
+
+### Added
+- **Every WoW client language**: German, French, Spanish (also Mexico), Italian, Brazilian Portuguese, Russian, Korean, Simplified and Traditional Chinese. The addon follows your client's language, the helper's tray menu follows Windows. Corrections are welcome: each language is a plain text file in `tools/locales/`.
+- **The helper updates itself**: once a day, only while WoW isn't running, it looks for a new version on GitHub, checks it against the published SHA-256 checksum and installs it. No personal data is sent. Tray menu > More > *Update automatically* (on/off) and *Check for updates now*. After an update the tray says so.
+- The installer window tells you what the helper does to your system (autostart, update check) and that both can be switched off.
+- Privacy policy, code signing policy and code of conduct in the repository.
+
+### Changed
+- In Russian, Korean and Chinese clients the player uses the game's own font, so text no longer shows up as boxes. Song titles the radio display can't show use that font too.
+- The helper-missing window points to the helper download at the top of the GitHub page.
+
 ## 0.5.1
 
 ### Added

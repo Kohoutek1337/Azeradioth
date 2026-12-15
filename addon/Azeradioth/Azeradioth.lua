@@ -1,9 +1,9 @@
--- Azeradioth 0.5.1
+-- Azeradioth 0.5.2
 -- Your music inside WoW Forever. The player, themes, layouts, chat integration and settings.
 -- Talking to the helper lives in Link.lua.
 
 local ADDON_NAME, A = ...
-local VERSION = "0.5.1"
+local VERSION = "0.5.2"
 _G.Azeradioth = A
 local T = A.T
 

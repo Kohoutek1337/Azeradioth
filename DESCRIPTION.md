@@ -28,6 +28,7 @@ See what's playing, with cover, and play, pause, skip, jump and change the volum
   - Display animations: dolphin, dragon, fishing bobber, campfire, random, or *What you're doing*: campfire while resting, bobber while fishing, dragon in combat, a celebration on level up.
   - Optional station row that lights up where you are: PvP, Quest, Dungeon, Raid, City, Inn.
 - **TA (traffic announcement)**: your music turns down while the game talks to you (Spoken voice lines, text to speech, talking heads, cinematics) and comes back up afterwards. Other addons can use it: `Azeradioth:Duck("MyAddon", true/false)`.
+- **Speaks your language**: English, Deutsch, Français, Español, Italiano, Português, Русский, 한국어, 简体中文, 繁體中文, following your WoW client.
 - **Any music app**: follows the app that's playing, or the one you choose. Volume control for every app.
 - **13 themes**: Cozy, Azeroth, Parchment, Midnight Glass, Catppuccin Mocha, Rose Pine, Tokyo Night, Dracula, Nord, Elwynn, Minimal, your class color, or your own colors.
 - **WoW fonts**: Friz Quadrata, Arial Narrow, Morpheus or Skurri, any size. Long titles scroll.
@@ -58,7 +59,7 @@ It sends no data anywhere (it only checks GitHub for its own updates, which you 
 
 1. Install Azeradioth from CurseForge like any other addon.
 2. Open **[github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)** and click the first download link, **Helper for Windows (AzeradiothHelper.exe)**.
-3. Double-click `AzeradiothHelper.exe` **once**. It installs itself, starts with Windows from now on and shows a small icon in the tray (next to the clock).
+3. Double-click `AzeradiothHelper.exe` **once**. It installs itself, starts with Windows from now on, shows a small icon in the tray (next to the clock) and keeps itself up to date.
 4. Play some music, start WoW, type `/reload` once.
 
 Windows may ask whether to run a program from the internet: the helper is open source and every download comes with checksums and a build attestation on GitHub.
