@@ -248,7 +248,15 @@ def main():
 
     helper = Helper(FileProxy())
     ns = L.table()
-    loader = L.eval("function(src, name, ns) local f = assert(load(src, name)); f('Azeradioth', ns) end")
+    # Addon code runs with an environment that records every global it writes: writing one of
+    # the game's own globals taints Blizzard's UI ("Azeradioth was blocked ...").
+    L.execute("""
+      StaticPopupDialogs = StaticPopupDialogs or {}
+      __GLOBAL_WRITES = {}
+      __ENV = setmetatable({}, { __index = _G, __newindex = function(_, k, v)
+        __GLOBAL_WRITES[k] = true; rawset(_G, k, v) end })
+    """)
+    loader = L.eval("function(src, name, ns) local f = assert(load(src, name, 't', __ENV)); f('Azeradioth', ns) end")
     for name in ("HelperStatus.lua", "Locales.lua", "Link.lua", "RadioData.lua", "Azeradioth.lua", "Radio.lua", "Duck.lua"):
         loader((ADDON / name).read_text(encoding="utf-8"), name, ns)
     L.execute('AzeradiothHelperStatus = { version = "0.4.0", heartbeat = __TIME, pools = true }')
@@ -481,6 +489,14 @@ def main():
     if LOCALE == "enUS":
         assert "older" in L.eval("__POPUPS")[len(L.eval("__POPUPS"))]
     print("helper help ok")
+
+    # no global of the game's own was written (only ours)
+    import re as _re
+    allowed = _re.compile(r"^(Azeradioth\w*|AZERADIOTH\w*|BINDING_(HEADER|NAME)_AZERADIOTH\w*|SLASH_AZERADIOTH\d)$")
+    written = [k for k in L.eval("__GLOBAL_WRITES").keys()]
+    bad = [k for k in written if not allowed.match(k)]
+    assert not bad, "the addon writes the game's globals (taint!): %s" % bad
+    print("no taint ok (%d own globals)" % len(written))
     print("ALL ADDON TESTS PASSED")
 
 

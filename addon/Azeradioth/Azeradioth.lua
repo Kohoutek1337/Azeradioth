@@ -1,9 +1,9 @@
--- Azeradioth 0.5.2
+-- Azeradioth 0.5.3
 -- Your music inside WoW Forever. The player, themes, layouts, chat integration and settings.
 -- Talking to the helper lives in Link.lua.
 
 local ADDON_NAME, A = ...
-local VERSION = "0.5.2"
+local VERSION = "0.5.3"
 _G.Azeradioth = A
 local T = A.T
 
@@ -912,7 +912,8 @@ local HELP = {
 		T["Download the new version from the link below and run |cffffffffAzeradiothHelper.exe|r once: it replaces the old one. Then type |cffffffff/reload|r."],
 }
 
-StaticPopupDialogs = StaticPopupDialogs or {}
+-- (only a field of the game's table: writing the global StaticPopupDialogs itself would taint
+-- Blizzard's UI and get its protected actions blocked)
 StaticPopupDialogs.AZERADIOTH_HELPER = {
 	text = "%s",
 	button1 = OKAY or "OK",

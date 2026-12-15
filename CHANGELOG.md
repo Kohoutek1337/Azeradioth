@@ -1,5 +1,11 @@
 # Azeradioth Changelog
 
+## 0.5.3
+
+### Fixed
+- **"Azeradioth was blocked" (ADDON_ACTION_BLOCKED)**: since 0.5.1 the addon wrote to one of the game's own variables when it set up the helper-download window. That "tainted" Blizzard's interface, and the game then blamed Azeradioth for blocked actions. The addon no longer touches it.
+- The tests now check that the addon never writes a global variable of the game.
+
 ## 0.5.2
 
 ### Added
