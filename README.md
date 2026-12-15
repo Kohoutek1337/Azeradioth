@@ -7,7 +7,7 @@ Your music inside **WoW Forever**: what's playing, with cover, and play, pause, 
 ## Download
 
 <!-- download:start -->
-### [⬇ Helper 0.5.4 for Windows (AzeradiothHelper.exe)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.4/AzeradiothHelper.exe) · alpha test version
+### [⬇ Helper 0.5.4 for Windows (AzeradiothHelper.exe)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.4/AzeradiothHelper.exe) · beta
 
 Got the addon from CurseForge? Then this is all you need: double-click it **once**, then type `/reload` in WoW.
 
