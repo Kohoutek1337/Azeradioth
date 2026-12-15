@@ -1,5 +1,11 @@
 # Azeradioth Changelog
 
+## 0.5.4
+
+### Fixed
+- **"FontString:SetText(): Font not set"** right after logging in with the Car Radio: the hidden card kept updating its time display, which never got a font in that layout. The card now rests while the radio is shown, and every text gets the game's font first, also when a font file can't be loaded.
+- The tests now log in with every layout.
+
 ## 0.5.3
 
 ### Fixed

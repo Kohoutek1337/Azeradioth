@@ -61,7 +61,7 @@ R.LcdText = lcdText
 -- Building
 ---------------------------------------------------------------------------
 local function lcdString(layer, size)
-	local fs = f.lcd:CreateFontString(nil, layer or "OVERLAY")
+	local fs = f.lcd:CreateFontString(nil, layer or "OVERLAY", "GameFontHighlightSmall")   -- a font even if ours fails to load
 	fs:SetFont(FONT, size or 8 * p, "")
 	fs:SetJustifyH("LEFT")
 	fs:SetWordWrap(false)
@@ -103,7 +103,7 @@ local function Marquee(x, y, w, k)
 	clip:SetClipsChildren(true)
 	clip:SetPoint("TOPLEFT", f.lcd, "TOPLEFT", x * p, -(y - k) * p)
 	clip:SetSize(w * p, (8 * k + 1) * p)
-	local fs = clip:CreateFontString(nil, "OVERLAY")
+	local fs = clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	fs:SetWordWrap(false)
 	fs:SetJustifyH("LEFT")
 	fs:SetShadowOffset(0, 0)

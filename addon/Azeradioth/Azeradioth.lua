@@ -1,9 +1,9 @@
--- Azeradioth 0.5.3
+-- Azeradioth 0.5.4
 -- Your music inside WoW Forever. The player, themes, layouts, chat integration and settings.
 -- Talking to the helper lives in Link.lua.
 
 local ADDON_NAME, A = ...
-local VERSION = "0.5.3"
+local VERSION = "0.5.4"
 _G.Azeradioth = A
 local T = A.T
 
@@ -175,7 +175,7 @@ iconCoords(coverNote, I.NOTE)
 local function NewLine(parent)
 	local clip = CreateFrame("Frame", nil, parent)
 	clip:SetClipsChildren(true)
-	local fs = clip:CreateFontString(nil, "OVERLAY")
+	local fs = clip:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 	fs:SetPoint("LEFT", clip, "LEFT", 0, 0)
 	fs:SetWordWrap(false)
 	fs:SetJustifyH("LEFT")
@@ -209,7 +209,7 @@ progress:SetScript("OnEnter", function(self)
 	GameTooltip:Show()
 end)
 progress:SetScript("OnLeave", function() GameTooltip:Hide() end)
-local timeText = card:CreateFontString(nil, "OVERLAY")
+local timeText = card:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
 timeText:SetJustifyH("RIGHT")
 
 -- equalizer (state icon)
@@ -796,10 +796,13 @@ end
 
 local tick, curAlpha = 0, 1
 card:SetScript("OnUpdate", function(self, elapsed)
-	ScrollLine(titleLine, elapsed); ScrollLine(artistLine, elapsed); ScrollLine(oneLine, elapsed)
+	local radio = db.layout == "radio"    -- the radio draws itself (Radio.lua)
+	if not radio then
+		ScrollLine(titleLine, elapsed); ScrollLine(artistLine, elapsed); ScrollLine(oneLine, elapsed)
+	end
 	-- equalizer
 	local playing = A.state and A.state.playing
-	for _, b in ipairs(eq.bars) do
+	for _, b in ipairs(radio and {} or eq.bars) do
 		if playing then
 			if abs(b.h - b.target) < 0.05 then b.target = 0.25 + math.random() * 0.75 end
 			b.h = b.h + (b.target - b.h) * min(1, elapsed * 9)
@@ -813,7 +816,9 @@ card:SetScript("OnUpdate", function(self, elapsed)
 	if tick < 0.05 then return end
 	tick = 0
 	-- progress
-	if A.state and A.state.duration > 0 then
+	if radio then
+		-- nothing: the card's progress and time are hidden
+	elseif A.state and A.state.duration > 0 then
 		local p = A:Position()
 		progress:SetValue(p / A.state.duration)
 		timeText:SetText(fmtTime(p) .. " / " .. fmtTime(A.state.duration))

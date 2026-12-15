@@ -121,7 +121,8 @@ end }
 special.SetScript = function(self, n, f) self.__s[n] = f end
 special.GetScript = function(self, n) return self.__s[n] end
 special.CreateTexture = function(self) local t = obj("Texture", self); t.__tex = nil; return t end
-special.CreateFontString = function(self) local t = obj("FontString", self); t.__text = ""; return t end
+-- like WoW: a font string needs a font (template, SetFont or SetFontObject) before SetText
+special.CreateFontString = function(self, name, layer, template) local t = obj("FontString", self); t.__text = ""; t.__needsFont = true; t.__font = template; return t end
 special.CreateMaskTexture = special.CreateTexture
 special.SetTexture = function(self, p) self.__tex = p end
 special.SetColorTexture = function(self, r, g, b, a) self.__color = { r, g, b, a }; self.__tex = nil end
@@ -153,10 +154,13 @@ special.Hide = function(self) self.__shown = false end
 special.SetShown = function(self, v) self.__shown = v and true or false end
 special.IsShown = function(self) return self.__shown end
 special.IsVisible = function(self) return self.__shown end
-special.SetText = function(self, s) self.__text = s end
+special.SetText = function(self, s)
+  if self.__needsFont and not self.__font then error("FontString:SetText(): Font not set") end
+  self.__text = s end
+special.SetFontObject = function(self, f) self.__font = f end
 special.GetText = function(self) return self.__text end
 special.GetStringWidth = function(self) return #(self.__text or "") * 6 end
-special.SetFont = function() return true end
+special.SetFont = function(self, path) self.__font = path; return true end
 special.GetFont = function() return "Fonts\\ARIALN.TTF", 14 end
 special.GetValue = function() return 40 end
 special.GetThumbTexture = function(self) self.__thumb = self.__thumb or obj("Texture", self); return self.__thumb end
@@ -263,6 +267,8 @@ def main():
     fire = L.eval("__fire")
     update = L.eval("__update")
     strip = L.eval("__strip")
+    if os.environ.get("AZR_START_LAYOUT"):   # log in with a saved layout (e.g. the Car Radio)
+        L.execute('AzeradiothDB = { layout = "%s" }' % os.environ["AZR_START_LAYOUT"])
     fire("ADDON_LOADED", "Azeradioth")
     fire("PLAYER_LOGIN")
 

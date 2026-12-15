@@ -19,6 +19,9 @@ jobs:
           pip install lupa
           python3 tools/locales.py
           git diff --exit-code addon/Azeradioth/Locales.lua || (echo "::error::Locales.lua is out of date: run python3 tools/locales.py" && exit 1)
+          for layout in radio chat text bar; do
+            echo "== login with $layout"; AZR_START_LAYOUT=$layout python3 tools/test_addon.py > test-$layout.log || (tail -30 test-$layout.log; exit 1)
+          done
           for loc in enUS deDE frFR esES esMX itIT ptBR ruRU koKR zhCN zhTW; do
             echo "== $loc"; AZR_LOCALE=$loc python3 tools/test_addon.py > test-$loc.log || (tail -30 test-$loc.log; exit 1)
           done
