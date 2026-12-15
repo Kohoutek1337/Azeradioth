@@ -9,7 +9,7 @@ Your music inside **WoW Forever**: what's playing, with cover, and play, pause, 
 ## Download
 
 <!-- download:start -->
-**[⬇ Download Azeradioth 0.5.0 (addon + helper)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.0/v.0.5.0-Azeradioth-with-Helper.zip)** · alpha test version
+**[⬇ Download Azeradioth 0.5.1 (addon + helper)](https://github.com/Kohoutek1337/Azeradioth/releases/download/v0.5.1/v.0.5.1-Azeradioth-with-Helper.zip)** · alpha test version
 
 [All versions and checksums](https://github.com/Kohoutek1337/Azeradioth/releases)
 <!-- download:end -->
