@@ -2,6 +2,11 @@
 
 **Your music, right inside WoW Forever.**
 
+> ### ⚠ You also need the free Azeradioth Helper (Windows)
+> WoW addons can't talk to music apps, and CurseForge doesn't allow programs in addons. The small, open-source helper does that part.
+> **[⬇ Download the helper on GitHub](https://github.com/Kohoutek1337/Azeradioth)**: run `AzeradiothHelper.exe` once, then type `/reload`. That's it, it starts with Windows from then on.
+> Forgot it? The addon tells you in-game and shows the link (`/azr helper`).
+
 ![The optional Car Radio skin](https://raw.githubusercontent.com/Kohoutek1337/Azeradioth/main/brand/radio_ingame.gif)
 
 See what's playing, with cover, and play, pause, skip, jump and change the volume without ever leaving the game. Spotify, Apple Music, Amazon Music, TIDAL, Deezer, YouTube Music in your browser and more. Keep it as a cozy card, a slim bar, a line of text, tucked into your chat tabs, or as a glowing **Car Radio**.
@@ -38,7 +43,7 @@ See what's playing, with cover, and play, pause, skip, jump and change the volum
 - Windows 10 or 11 (64-bit). macOS and Linux are planned.
 - A music app that shows up in Windows' media controls: Spotify Desktop, Apple Music, Amazon Music, TIDAL, Deezer, a browser, and many more.
 - WoW in **windowed** or **borderless fullscreen** mode.
-- The free **Azeradioth Helper** (see below).
+- The free **Azeradioth Helper** from [GitHub](https://github.com/Kohoutek1337/Azeradioth) (see below).
 
 ## Why a helper?
 
@@ -51,13 +56,21 @@ It never connects to the internet, needs no Spotify login, does not read or chan
 
 ## Installation
 
-1. Install Azeradioth like any other addon.
-2. Download the helper from the GitHub releases (github.com/Kohoutek1337/Azeradioth/releases) and put `AzeradiothHelper.exe` into `Interface\AddOns\Azeradioth\Helper\`.
-3. Double-click it **once**. It installs itself, starts with Windows from now on, shows a small icon in the tray and updates itself together with the addon.
-4. Play some music and start WoW.
+1. Install Azeradioth from CurseForge like any other addon.
+2. Open **[github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)** and click the download button at the top (*addon + helper*).
+3. Unzip it and double-click `AzeradiothHelper.exe` **once**. It installs itself, starts with Windows from now on and shows a small icon in the tray (next to the clock).
+4. Play some music, start WoW, type `/reload` once.
 
-`/azr status` shows whether the helper is connected. Something not working? The helper writes a log to `%LOCALAPPDATA%\Azeradioth\helper.log`.
-To remove the helper: right-click its tray icon > *Uninstall…*.
+Windows may ask whether to run a program from the internet: the helper is open source and every download comes with checksums and a build attestation on GitHub.
+
+`/azr status` shows whether the helper is connected, `/azr helper` brings up the download link. The tray icon shows what the helper sees and has a menu (music app, start with Windows, log). To remove the helper: tray icon > *More* > *Uninstall helper…*.
+
+## Links
+
+- **Download, source code and help**: [github.com/Kohoutek1337/Azeradioth](https://github.com/Kohoutek1337/Azeradioth)
+- **Bugs and ideas**: [GitHub issues](https://github.com/Kohoutek1337/Azeradioth/issues)
+- **Changelog**: [CHANGELOG.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/CHANGELOG.md)
+- **How it works** in detail: [PROTOCOL.md](https://github.com/Kohoutek1337/Azeradioth/blob/main/docs/PROTOCOL.md)
 
 ## Slash commands
 
@@ -68,7 +81,8 @@ To remove the helper: right-click its tray icon > *Uninstall…*.
 - `/azr radio` Car Radio on/off, `/azr body <color>`, `/azr anim <name>`
 - `/azr player auto | spotify | apple | amazon | tidal | deezer | browser`
 - `/azr ta` TA on/off, `/azr ta test`
-- `/azr announce | lock | unlock | reset | scale <0.5-2> | status | debug`
+- `/azr helper` download & help for the helper, `/azr status`
+- `/azr announce | lock | unlock | reset | scale <0.5-2> | debug`
 
 ## Notice
 

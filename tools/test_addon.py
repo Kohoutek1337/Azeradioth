@@ -192,6 +192,12 @@ IsInRaid = function() return false end; IsInGroup = function() return true end; 
 __SENT = {}
 SendChatMessage = function(text, channel) __SENT[#__SENT + 1] = channel .. ": " .. text end
 GetCursorPosition = function() return 250, __CURSOR_Y or 0 end
+__POPUPS = {}
+StaticPopup_Show = function(name, text) table.insert(__POPUPS, text); local d = StaticPopupDialogs[name]
+  local eb = setmetatable({ t = "" }, { __index = function(t, k) return function(self, v) if k == "SetText" then self.t = v elseif k == "GetText" then return self.t end end end })
+  d.OnShow({ editBox = eb }); d.EditBoxOnTextChanged(eb); assert(eb.t:find("github.com/Kohoutek1337/Azeradioth"))
+  d.OnCancel(nil, nil, "clicked") end
+InCombatLockdown = function() return false end
 IsResting = function() return __RESTING or false end
 IsInInstance = function() return __INSTANCE ~= nil, __INSTANCE or "none" end
 GetZoneText = function() return "Elwynn Forest" end
@@ -461,6 +467,16 @@ def main():
     ns.db.layout = "card"
     ns.ApplyLayout()
     print("volume ok")
+
+    # the helper download window
+    n0 = len(L.eval("__POPUPS"))
+    slash("helper")
+    assert len(L.eval("__POPUPS")) == n0 + 1
+    L.execute('AzeradiothHelperStatus = { version = "0.4.0", heartbeat = time(), pools = true }')
+    assert ns.HelperProblem(ns)[0] == "old"
+    ns.HelperHelp(ns)
+    assert "older" in L.eval("__POPUPS")[len(L.eval("__POPUPS"))]
+    print("helper help ok")
     print("ALL ADDON TESTS PASSED")
 
 

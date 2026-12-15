@@ -1,5 +1,15 @@
 # Azeradioth Changelog
 
+## 0.5.1
+
+### Added
+- **Helper missing? The addon tells you**: a window with the download link (copy it with Ctrl+C), also when the helper isn't running or is older than the addon. Clicking the player does the same while there's no helper. `/azr helper` brings it back any time, *Don't remind me* stops the window (the chat line stays).
+- A *Helper: download & help* button in the settings.
+
+### Changed
+- Tray menu: *Restart* and *Uninstall* moved into a *More* submenu, so they can't be clicked by accident. *Quit* is the last item.
+- The CurseForge description leads with the helper download.
+
 ## 0.5.0 - Radio
 
 **Please close WoW completely before updating** (new addon files are only picked up at a full start). The running helper updates itself.
@@ -29,6 +39,7 @@
   - Uninstall (asks first; removes the helper, its autostart and its exchange files).
   - The icon is grey while WoW isn't connected. Menus speak German on German Windows.
 - Key binding and macro for the Car Radio.
+
 
 ### Changed
 - **The volume slider makes sense now**: up is louder, it opens on whichever side of the button has room (above or below) and stays on screen, shows the level as a number, and reacts to the mouse wheel.

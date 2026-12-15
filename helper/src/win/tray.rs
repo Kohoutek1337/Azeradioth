@@ -281,11 +281,15 @@ fn show_menu(hwnd: HWND) {
         let auto = if install::autostart_enabled() { MF_CHECKED } else { MF_STRING };
         add(menu, MF_STRING | auto, ID_AUTOSTART, tr("Start with Windows", "Mit Windows starten"));
         add(menu, MF_STRING, ID_LOG, tr("Open log", "Log öffnen"));
+        // rarely needed and not to be hit by accident: in a submenu
+        if let Ok(more) = CreatePopupMenu() {
+            add(more, MF_STRING, ID_RESTART, tr("Restart helper", "Helper neu starten"));
+            add(more, MF_SEPARATOR, 0, "");
+            add(more, MF_STRING, ID_UNINSTALL, tr("Uninstall helper\u{2026}", "Helper deinstallieren\u{2026}"));
+            add(menu, MF_STRING | MF_POPUP, more.0 as usize, tr("More", "Weitere"));
+        }
         add(menu, MF_SEPARATOR, 0, "");
-        add(menu, MF_STRING, ID_RESTART, tr("Restart", "Neustart"));
         add(menu, MF_STRING, ID_QUIT, tr("Quit", "Beenden"));
-        add(menu, MF_SEPARATOR, 0, "");
-        add(menu, MF_STRING, ID_UNINSTALL, tr("Uninstall\u{2026}", "Deinstallieren\u{2026}"));
 
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);

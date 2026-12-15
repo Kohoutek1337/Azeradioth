@@ -1,9 +1,9 @@
--- Azeradioth 0.5.0
+-- Azeradioth 0.5.1
 -- Your music inside WoW Forever. The player, themes, layouts, chat integration and settings.
 -- Talking to the helper lives in Link.lua.
 
 local ADDON_NAME, A = ...
-local VERSION = "0.5.0"
+local VERSION = "0.5.1"
 _G.Azeradioth = A
 
 local ICONS = "Interface\\AddOns\\Azeradioth\\Media\\icons.tga"
@@ -655,7 +655,7 @@ function A:UpdateTrack()
 		return
 	end
 	if not helperOK then
-		msg:SetText(poolsOK == false and helperOK and "" or "Helper not running  |cff888888/azr status|r")
+		msg:SetText("Helper missing: |cffffffffclick here|r")
 	end
 	if not st then
 		title, artist = helperOK and "Waiting for music..." or "", ""
@@ -750,6 +750,7 @@ end)
 card:SetScript("OnMouseUp", function(self, button)
 	if self.dragging then return end
 	if button == "RightButton" then OpenSettings()
+	elseif button == "LeftButton" and not A.state and A:HelperProblem() then A:HelperHelp()
 	elseif button == "LeftButton" and db.textClick then A:Send(CMD.PLAY_PAUSE) end
 end)
 card:SetScript("OnMouseWheel", function(_, delta)
@@ -762,7 +763,9 @@ card:SetScript("OnEnter", function(self)
 	if A.state and A.state.duration > 0 then
 		GameTooltip:AddLine(fmtTime(A:Position()) .. " / " .. fmtTime(A.state.duration), 0.8, 0.8, 0.8)
 	end
-	if db.textClick then GameTooltip:AddLine("Left-click: Play / Pause", 1, 1, 1) end
+	if not A.state and A:HelperProblem() then
+		GameTooltip:AddLine("Helper missing: click for the download", 1, 0.82, 0)
+	elseif db.textClick then GameTooltip:AddLine("Left-click: Play / Pause", 1, 1, 1) end
 	if db.wheelSkip then GameTooltip:AddLine("Mouse wheel: Next / Previous", 1, 1, 1) end
 	GameTooltip:AddLine("Right-click: Settings", 1, 1, 1)
 	if not db.locked and db.layout ~= "chat" then GameTooltip:AddLine("Drag to move", 0.7, 0.7, 0.7) end
@@ -868,7 +871,91 @@ local function HelperText()
 	elseif state == "stale" then
 		return "|cffffb050Helper not running.|r Start it once, then /reload."
 	end
-	return "|cffff6060Helper not found.|r Run Interface\\AddOns\\Azeradioth\\Helper\\AzeradiothHelper.exe once, then /reload."
+	return "|cffff6060Helper not found.|r Type |cffffffff/azr helper|r for the download."
+end
+
+---------------------------------------------------------------------------
+-- Helping people who got the addon without its helper (CurseForge can't ship it)
+---------------------------------------------------------------------------
+local DOWNLOAD = "https://github.com/Kohoutek1337/Azeradioth"
+A.DOWNLOAD = DOWNLOAD
+
+local function minor(v)
+	local a, b = tostring(v or ""):match("(%d+)%.(%d+)")
+	return a and tonumber(a) * 1000 + tonumber(b) or 0
+end
+
+-- nil when all is well, else "missing", "stopped" or "old"
+function A:HelperProblem()
+	local state, s = HelperState()
+	if A.state or state == "ok" then
+		if s and s.version and minor(s.version) < minor(VERSION) then return "old", s.version end
+		if A.state then return nil end
+		return nil
+	end
+	return state == "missing" and "missing" or "stopped"
+end
+
+local HELP = {
+	missing = "|cffffd100Azeradioth needs its free helper|r\n\n" ..
+		"WoW addons can't talk to music apps by themselves. The small Azeradioth Helper for Windows " ..
+		"does that part, and CurseForge isn't allowed to include programs.\n\n" ..
+		"1. Copy the link below (Ctrl+C) and open it in your browser.\n" ..
+		"2. Download |cffffffffAzeradioth ... (addon + helper)|r and run |cffffffffAzeradiothHelper.exe|r once.\n" ..
+		"3. Come back and type |cffffffff/reload|r.\n\n" ..
+		"|cff999999Windows for now, Mac is planned.|r",
+	stopped = "|cffffd100The Azeradioth Helper isn't running|r\n\n" ..
+		"It normally starts with Windows and shows an icon in the tray. If you quit it or turned that off, " ..
+		"run |cffffffffAzeradiothHelper.exe|r again (from your download), then type |cffffffff/reload|r.\n\n" ..
+		"Don't have it yet? It's here:",
+	old = "|cffffd100Your Azeradioth Helper (%s) is older than the addon (%s)|r\n\n" ..
+		"Download the new version from the link below and run |cffffffffAzeradiothHelper.exe|r once: " ..
+		"it replaces the old one. Then type |cffffffff/reload|r.",
+}
+
+StaticPopupDialogs = StaticPopupDialogs or {}
+StaticPopupDialogs.AZERADIOTH_HELPER = {
+	text = "%s",
+	button1 = OKAY or "OK",
+	button2 = "Don't remind me",
+	hasEditBox = true,
+	editBoxWidth = 280,
+	OnShow = function(self)
+		local eb = self.editBox or self.EditBox
+		if eb then eb:SetText(DOWNLOAD); eb:HighlightText(); eb:SetFocus() end
+	end,
+	EditBoxOnTextChanged = function(self)   -- the link stays as it is, always selected
+		if self:GetText() ~= DOWNLOAD then self:SetText(DOWNLOAD) end
+		self:HighlightText()
+	end,
+	EditBoxOnEnterPressed = function(self) self:GetParent():Hide() end,
+	EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
+	OnCancel = function(_, _, reason)
+		if reason == "clicked" and db then db.helperNagOff = A:HelperProblem() end
+	end,
+	timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
+}
+
+-- the window with the download link; force = also when everything works
+function A:HelperHelp(force)
+	local problem, ver = A:HelperProblem()
+	local text = HELP[problem or "missing"]
+	if problem == "old" then text = text:format(ver or "?", VERSION) end
+	if not problem and not force then return end
+	if not problem then
+		text = "|cff7ecc96The helper works.|r\n\nDownloads, help and updates:"
+	end
+	StaticPopup_Show("AZERADIOTH_HELPER", text)
+end
+
+-- at login: say so in the chat, and once (until "Don't remind me") in a window
+function A:CheckHelperSoon()
+	C_Timer.After(12, function()
+		local problem = A:HelperProblem()
+		if not problem then return end
+		Print(HelperText() .. (problem == "old" and "  Type |cffffffff/azr helper|r." or ""))
+		if db.helperNagOff ~= problem and not InCombatLockdown() then A:HelperHelp() end
+	end)
 end
 
 ---------------------------------------------------------------------------
@@ -1150,6 +1237,7 @@ local function BuildPanel()
 	helperLine:SetWidth(560)
 	helperLine:SetJustifyH("LEFT")
 	controls[#controls + 1] = { Refresh = function() helperLine:SetText(HelperText()) end }
+	Button("Helper: download & help", 420, -16, 170, function() A:HelperHelp(true) end)
 
 	local L, R = 16, 316
 	local y = -64
@@ -1375,13 +1463,14 @@ SlashCmdList.AZERADIOTH = function(text)
 			Print("TA (music down while the game talks) " .. (db.duck and "on" or "off") .. ".")
 		end
 	elseif cmd == "status" then Print(HelperText())
+	elseif cmd == "helper" or cmd == "download" then A:HelperHelp(true)
 	elseif cmd == "debug" then
 		local L = A.link
 		Print(("nonce %d, frame %d, record %d, %s"):format(L.nonce, L.frame, L.record,
 			A.state and ("state ok, playing " .. tostring(A.state.playing)) or "no state yet"))
 	else
 		Print("v" .. VERSION .. " - right-click the player or open Options > AddOns > Azeradioth")
-		Print("/azr  show/hide  |  /azr config")
+		Print("/azr  show/hide  |  /azr config  |  /azr helper  download & help for the helper")
 		Print("/azr play | next | prev | shuffle | repeat | vol <0-100>")
 		Print("/azr np [party|raid|guild|say]  share what you're listening to")
 		Print("/azr layout card|bar|text|chat|radio  |  /azr theme <name>  |  /azr macros")
@@ -1444,7 +1533,8 @@ ev:SetScript("OnEvent", function(_, event, arg1)
 		ApplyPosition()
 		UpdateVisibility()
 		A:StartLink()
-		if not helperOK or not poolsOK then Print(HelperText()) end
+		if helperOK and not poolsOK then Print(HelperText()) end
+		A:CheckHelperSoon()
 	elseif event == "PLAYER_REGEN_DISABLED" then
 		inCombat = true; UpdateVisibility()
 	elseif event == "PLAYER_REGEN_ENABLED" then

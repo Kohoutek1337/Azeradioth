@@ -438,7 +438,7 @@ function R:Update()
 	local st, tr = A.state, A.track
 	local title, artist
 	if not A.helperOK then
-		title, artist = "HELPER OFF", "/AZR STATUS"
+		title, artist = "NO HELPER", "CLICK HERE FOR HELP"
 	elseif not st then
 		title, artist = "TUNING IN", ""
 	elseif not st.appFound then
