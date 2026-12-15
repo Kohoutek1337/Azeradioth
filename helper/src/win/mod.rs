@@ -3,6 +3,7 @@ pub mod install;
 pub mod media;
 pub mod strip;
 pub mod tray;
+pub mod update;
 pub mod util;
 pub mod wow;
 
@@ -54,6 +55,15 @@ fn run() {
     while !tray::wait(quit, 1000) {
         let Some(w) = wow::find() else {
             idle_status(tr("WoW: not running", "WoW: nicht gestartet"));
+            // updates only while nobody plays
+            update::check(false);
+            if let Some((v, exe)) = update::take_ready() {
+                log!("handing over to {}", v);
+                if install::launch(&exe, &["--update"]) {
+                    updating = true;
+                    break;
+                }
+            }
             continue;
         };
         if install::maybe_update(&w.addon) {

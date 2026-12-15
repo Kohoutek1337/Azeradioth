@@ -4,9 +4,11 @@
 
 #[macro_use]
 mod log;
+mod i18n;
 mod link;
 mod players;
 mod proto;
+mod updates;
 #[cfg(windows)]
 mod win;
 

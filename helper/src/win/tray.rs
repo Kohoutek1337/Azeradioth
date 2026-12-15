@@ -2,6 +2,7 @@
 //! app, start with Windows, open the log, restart, quit or uninstall.
 
 use super::install;
+use super::update;
 use super::media;
 use super::util::{pcwstr, wide};
 use crate::log::data_dir;
@@ -37,6 +38,8 @@ const ID_LOG: usize = 3;
 const ID_RESTART: usize = 4;
 const ID_QUIT: usize = 5;
 const ID_UNINSTALL: usize = 6;
+const ID_AUTOUPDATE: usize = 7;
+const ID_CHECK: usize = 8;
 const ID_PLAYER: usize = 100; // + players::KINDS index
 
 /// What the user asked for in the menu; the main loop acts on it.
@@ -46,6 +49,7 @@ pub const STOP_RESTART: u8 = 2;
 pub const STOP_UNINSTALL: u8 = 3;
 static STOP: AtomicU8 = AtomicU8::new(STOP_NONE);
 static CONNECTED: AtomicBool = AtomicBool::new(false);
+static ASKED_UPDATE: AtomicBool = AtomicBool::new(false);
 
 pub fn stop_reason() -> u8 {
     STOP.load(Ordering::Relaxed)
@@ -65,13 +69,14 @@ thread_local! {
     static TRAY: RefCell<Option<Tray>> = const { RefCell::new(None) };
 }
 
-fn german() -> bool {
-    unsafe { GetUserDefaultUILanguage() & 0x3ff == 0x07 }
-}
-
-/// English or German, as Windows speaks.
+/// In the language Windows speaks: German and English are given here, the other languages WoW
+/// has come from i18n.rs (English when a text isn't there).
 pub fn tr(en: &'static str, de: &'static str) -> &'static str {
-    if german() { de } else { en }
+    let lang = unsafe { GetUserDefaultUILanguage() };
+    if lang & 0x3ff == 0x07 {
+        return de;
+    }
+    crate::i18n::column(lang).and_then(|c| crate::i18n::lookup(c, en)).unwrap_or(en)
 }
 
 fn copy_wide(dst: &mut [u16], s: &str) {
@@ -158,6 +163,25 @@ pub fn remove() {
 /// Update the tooltip (up to 127 characters) and the icon (bright while WoW is connected).
 pub fn status(tip: &str, connected: bool, available: &[usize]) {
     CONNECTED.store(connected, Ordering::Relaxed);
+    // the answer to "Check for updates now"
+    if ASKED_UPDATE.load(Ordering::SeqCst) {
+        let r = update::RESULT.load(Ordering::SeqCst);
+        if r != 0 {
+            ASKED_UPDATE.store(false, Ordering::SeqCst);
+            let text = match r {
+                1 => tr("You have the newest version.", "Du hast die neueste Version."),
+                2 => tr(
+                    "A new version is downloaded. It installs itself as soon as WoW is closed.",
+                    "Eine neue Version ist geladen. Sie installiert sich, sobald WoW geschlossen ist.",
+                ),
+                _ => tr(
+                    "Couldn't check for updates (no connection to GitHub?). See the log.",
+                    "Konnte nicht nach Updates suchen (keine Verbindung zu GitHub?). Details im Log.",
+                ),
+            };
+            balloon(&format!("Azeradioth Helper {}", env!("CARGO_PKG_VERSION")), text);
+        }
+    }
     TRAY.with(|c| {
         let mut b = c.borrow_mut();
         let Some(t) = b.as_mut() else { return };
@@ -197,10 +221,18 @@ fn balloon(title: &str, text: &str) {
 fn welcome() {
     let seen = data_dir().join("seen_version.txt");
     let v = env!("CARGO_PKG_VERSION");
-    if std::fs::read_to_string(&seen).map(|s| s.trim() == v).unwrap_or(false) {
+    let before = std::fs::read_to_string(&seen).unwrap_or_default();
+    if before.trim() == v {
         return;
     }
     let _ = std::fs::write(&seen, v);
+    if !before.trim().is_empty() {
+        balloon(
+            &format!("Azeradioth Helper {}", v),
+            tr("Updated. Have fun!", "Aktualisiert. Viel Spaß!"),
+        );
+        return;
+    }
     balloon(
         &format!("Azeradioth Helper {}", v),
         tr(
@@ -283,6 +315,10 @@ fn show_menu(hwnd: HWND) {
         add(menu, MF_STRING, ID_LOG, tr("Open log", "Log öffnen"));
         // rarely needed and not to be hit by accident: in a submenu
         if let Ok(more) = CreatePopupMenu() {
+            let au = if update::enabled() { MF_CHECKED } else { MF_STRING };
+            add(more, MF_STRING | au, ID_AUTOUPDATE, tr("Update automatically", "Automatisch aktualisieren"));
+            add(more, MF_STRING, ID_CHECK, tr("Check for updates now", "Jetzt nach Updates suchen"));
+            add(more, MF_SEPARATOR, 0, "");
             add(more, MF_STRING, ID_RESTART, tr("Restart helper", "Helper neu starten"));
             add(more, MF_SEPARATOR, 0, "");
             add(more, MF_STRING, ID_UNINSTALL, tr("Uninstall helper\u{2026}", "Helper deinstallieren\u{2026}"));
@@ -306,6 +342,12 @@ fn command(hwnd: HWND, id: usize) {
         ID_GITHUB => open(GITHUB),
         ID_AUTOSTART => install::toggle_autostart(),
         ID_LOG => open(&data_dir().join("helper.log").to_string_lossy()),
+        ID_AUTOUPDATE => update::toggle(),
+        ID_CHECK => {
+            update::RESULT.store(0, Ordering::SeqCst);
+            ASKED_UPDATE.store(true, Ordering::SeqCst);
+            update::check(true);
+        }
         ID_RESTART => STOP.store(STOP_RESTART, Ordering::Relaxed),
         ID_QUIT => STOP.store(STOP_QUIT, Ordering::Relaxed),
         ID_UNINSTALL => {

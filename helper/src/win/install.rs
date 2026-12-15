@@ -231,17 +231,10 @@ pub fn maybe_update(addon: &Path) -> bool {
     let helper = addon.join("Helper");
     let exe = helper.join("AzeradiothHelper.exe");
     let Ok(v) = std::fs::read_to_string(helper.join("version.txt")) else { return false };
-    if exe.exists() && version_num(v.trim()) > version_num(env!("CARGO_PKG_VERSION")) {
+    if exe.exists() && crate::updates::version_num(v.trim()) > crate::updates::version_num(env!("CARGO_PKG_VERSION")) {
         log!("newer helper {} in the addon folder, handing over", v.trim());
         return launch(&exe, &["--update"]);
     }
     false
 }
 
-fn version_num(v: &str) -> u32 {
-    let mut n = 0;
-    for p in v.split('.').take(3) {
-        n = n * 1000 + p.parse::<u32>().unwrap_or(0);
-    }
-    n
-}
