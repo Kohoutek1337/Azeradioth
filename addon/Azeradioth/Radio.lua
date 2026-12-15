@@ -52,7 +52,7 @@ local SWAP = {
 local function lcdText(s)
 	s = (s or ""):gsub("\226[\128-\191][\128-\191]", function(c) return SWAP[c] end)
 	-- what's left beyond Latin (and our three symbols) needs the plain font
-	local probe = s:gsub("\226\153\170", ""):gsub("\226\128[\147\148\166]", "")
+	local probe = s:gsub("\226\153\170", ""):gsub("\226\128[\147\148\166]", ""):gsub("\226\150[\160\182]", "")
 	return s, probe:find("[\198-\255]") ~= nil
 end
 R.LcdText = lcdText
@@ -218,19 +218,7 @@ function R:Build(card)
 			self.dragValue = value
 			A:SetVolume(value)
 		end
-		if GameTooltip:IsOwned(self) then GameTooltip:SetText(T["Volume %d%%"]:format(value)) end
 	end)
-	f.knob:SetScript("OnEnter", function(self)
-		GameTooltip:SetOwner(self, "ANCHOR_TOP")
-		local vol = A:Volume()
-		GameTooltip:SetText(vol and T["Volume %d%%"]:format(vol) or T["Volume"])
-		GameTooltip:AddLine(T["Scroll, or drag up and down"], 1, 1, 1)
-		if A.state and A.state.volume == nil and A.state.appFound then
-			GameTooltip:AddLine(T["The app hasn't played anything yet."], 0.7, 0.7, 0.7)
-		end
-		GameTooltip:Show()
-	end)
-	f.knob:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
 	-- transport buttons
 	f.buttons = {
@@ -441,6 +429,7 @@ end
 -- title, artist and the RDS name from the current state
 function R:Update()
 	if not f or not f:IsShown() then return end
+	if R.volUntil then R:Indicators() return end
 	local st, tr = A.state, A.track
 	local title, artist
 	if not A.helperOK then
@@ -459,6 +448,16 @@ function R:Update()
 	R:Indicators()
 end
 
+-- Like a real radio: while the volume changes, the display shows it for a moment.
+local VOL_SEGMENTS = 16
+function R:ShowVolume(v)
+	if not f or not f:IsShown() or not v then return end
+	R.volUntil = GetTime() + 1.5
+	local n = floor(v / 100 * VOL_SEGMENTS + 0.5)
+	SetMarquee(f.title, ("VOL %d"):format(v), 3)
+	SetMarquee(f.artist, ("\226\150\160"):rep(n) .. ("\194\183"):rep(VOL_SEGMENTS - n), 2)
+end
+
 function R:Indicators()
 	local st = A.state
 	f.rnd:SetShown(st and st.shuffle or false)
@@ -474,6 +473,10 @@ local animName, animIndex, animAcc = nil, 1, 0
 function R:OnUpdate(elapsed)
 	local d = db()
 	if not d then return end
+	if R.volUntil and GetTime() > R.volUntil then
+		R.volUntil = nil
+		R:Update()
+	end
 	ScrollMarquee(f.title, elapsed)
 	ScrollMarquee(f.artist, elapsed)
 	local st = A.state

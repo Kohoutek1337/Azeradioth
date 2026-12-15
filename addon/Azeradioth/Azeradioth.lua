@@ -118,7 +118,10 @@ function A:SetVolume(v, final)
 			if pendingVol and pendingVol ~= volSent then SendVolume() end
 		end)
 	end
-	if A.Radio and A.Radio.frame then A.Radio.frame.volShown = -1 end
+	if A.Radio and A.Radio.frame then
+		A.Radio.frame.volShown = -1
+		if db.layout == "radio" then A.Radio:ShowVolume(v) end
+	end
 end
 
 local function Print(msg)
@@ -759,6 +762,8 @@ card:SetScript("OnMouseWheel", function(_, delta)
 	if db.wheelSkip then A:Send(delta > 0 and CMD.NEXT or CMD.PREV) end
 end)
 card:SetScript("OnEnter", function(self)
+	-- the radio shows everything on its display: no tooltip (except when the helper is missing)
+	if db.layout == "radio" and not (not A.state and A:HelperProblem()) then return end
 	GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
 	local song = SongText()
 	GameTooltip:AddLine(song or "Azeradioth")

@@ -428,6 +428,12 @@ def main():
     vols = [c[8] * 256 + c[9] for c in got if c[7] == 6]
     assert vols and vols[-1] == 92, vols    # 60 (+5 from the wheel) + 40 * 0.8, capped at 100
     L.execute("__CURSOR_Y = 0")
+    # while the volume changes the display shows it, then the song comes back
+    assert ns.Radio.frame.title.fs.__text == "VOL 92", ns.Radio.frame.title.fs.__text
+    assert ns.Radio.frame.artist.fs.__text.count("\u25a0") == 15
+    assert ns.Radio.LcdText(ns.Radio.frame.artist.fs.__text)[1] is False
+    run(2)
+    assert ns.Radio.frame.title.fs.__text != "VOL 92"
     # text the display font can't show falls back to a plain font
     assert ns.Radio.LcdText("Tschüss – “Hallo”")[1] is False
     assert ns.Radio.LcdText("Звезда")[1] is True

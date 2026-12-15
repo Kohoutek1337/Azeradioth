@@ -6,6 +6,10 @@
 - **"Azeradioth was blocked" (ADDON_ACTION_BLOCKED)**: since 0.5.1 the addon wrote to one of the game's own variables when it set up the helper-download window. That "tainted" Blizzard's interface, and the game then blamed Azeradioth for blocked actions. The addon no longer touches it.
 - The tests now check that the addon never writes a global variable of the game.
 
+### Changed
+- **Car Radio volume**: while you turn the knob (scroll or drag), the display shows the volume like a real radio: `VOL 64` and a bar, then the song comes back. Before, the tooltip stayed at the old value or disappeared while dragging.
+- **Car Radio without the big tooltip**: hovering the radio or its knob no longer opens a tooltip; everything is on the display. (It still appears when the helper is missing, with the way to the download.)
+
 ## 0.5.2
 
 ### Added
