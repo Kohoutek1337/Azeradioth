@@ -1,5 +1,10 @@
 # Azeradioth Changelog
 
+## 0.5.5
+
+### Changed
+- **Ready for WoW Forever 1.60.2** (interface 16002), so the addon no longer shows up as "out of date". Nothing else in 1.60.2 affects Azeradioth.
+
 ## 0.5.4
 
 ### Fixed

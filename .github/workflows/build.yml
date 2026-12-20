@@ -10,7 +10,7 @@ jobs:
   addon:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: sudo apt-get update && sudo apt-get install -y lua5.1
       - name: Lua syntax check
         run: luac5.1 -p addon/Azeradioth/*.lua
@@ -32,7 +32,7 @@ jobs:
       run:
         working-directory: helper
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: helper
@@ -49,7 +49,7 @@ jobs:
     needs: [addon, helper]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: helper

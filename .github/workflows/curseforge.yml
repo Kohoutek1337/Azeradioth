@@ -27,7 +27,7 @@ jobs:
       CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Fetch the addon ZIP from the GitHub release
         id: v
         run: |

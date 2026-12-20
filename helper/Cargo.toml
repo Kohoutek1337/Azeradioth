@@ -1,6 +1,6 @@
 [package]
 name = "azeradioth-helper"
-version = "0.5.4"
+version = "0.5.5"
 edition = "2021"
 description = "Azeradioth helper: connects WoW Forever and your music app"
 license = "MIT"

@@ -29,7 +29,7 @@ jobs:
       run:
         working-directory: helper
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Set version
         run: python tools/set_version.py
         working-directory: .
@@ -51,7 +51,7 @@ jobs:
       CF_GAME_VERSIONS: ${{ vars.CF_GAME_VERSIONS }}
       RELEASE_TYPE: ${{ inputs.release_type || vars.CF_RELEASE_TYPE || 'beta' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
         with:
           name: helper

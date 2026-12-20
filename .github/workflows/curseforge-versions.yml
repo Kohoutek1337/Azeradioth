@@ -12,7 +12,7 @@ jobs:
   list:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: python3 tools/curseforge_upload.py --list-versions "${{ inputs.filter }}"
