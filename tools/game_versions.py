@@ -10,6 +10,7 @@ import pathlib, re, sys, urllib.request
 
 SUMMARY = "https://us.version.battle.net/v2/summary"
 VERSIONS = "https://us.version.battle.net/v2/products/{}/versions"
+LIVE = "wowf"   # WoW Forever, live servers
 TOC = pathlib.Path(__file__).resolve().parent.parent / "addon/Azeradioth/Azeradioth.toc"
 
 def get(url):
@@ -48,13 +49,32 @@ def main():
         return
     toc = re.search(r"^## Interface:\s*(.+)$", TOC.read_text(encoding="utf-8"), re.M).group(1)
     have = {int(x) for x in re.findall(r"\d+", toc)}
-    live, ptr = version_of("wow_forever"), version_of("wow_forever_ptr")
-    print(f"TOC Interface: {toc.strip()} | live: {live} | test realm: {ptr}")
-    if live and interface(live) not in have:
-        print(f"::error::The TOC lacks the live game's interface {interface(live)} ({live}): the addon would show as out of date. Add it to '## Interface' in {TOC.name}.")
+    try:
+        live = version_of(LIVE)
+        # the test realm runs under changing product names: take the highest build of the same
+        # game (same major.minor) that is newer than live
+        test = None
+        prefix = ".".join(live.split(".")[:2]) + "."
+        for prod in products():
+            try:
+                v = version_of(prod)
+            except Exception:
+                continue
+            if v and v.startswith(prefix) and interface(v) > interface(live):
+                if not test or interface(v) > interface(test):
+                    test = v
+    except Exception as e:
+        print(f"::warning::Could not ask Blizzard's patch servers ({e}); TOC not checked.")
+        return
+    print(f"TOC Interface: {toc.strip()} | live: {live} | test realm: {test or 'none newer'}")
+    if interface(live) not in have:
+        print(f"::error::The TOC lacks the live game's interface {interface(live)} ({live}): the addon would show "
+              f"as out of date. Put it into '## Interface' in {TOC.name}, e.g. '## Interface: {interface(live)}"
+              + (f", {interface(test)}" if test else "") + "'.")
         sys.exit(1)
-    if ptr and interface(ptr) not in have:
-        print(f"::warning::The TOC lacks the test realm's interface {interface(ptr)} ({ptr}).")
+    if test and interface(test) not in have:
+        print(f"::warning::The TOC lacks the test realm's interface {interface(test)} ({test}).")
+    print("TOC ok")
 
 if __name__ == "__main__":
     main()

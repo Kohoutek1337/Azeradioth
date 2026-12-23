@@ -72,6 +72,7 @@ jobs:
       - name: Addon checks
         run: |
           sudo apt-get update && sudo apt-get install -y lua5.1
+          python3 tools/game_versions.py --check
           luac5.1 -p addon/Azeradioth/*.lua
           pip install lupa
           python3 tools/test_addon.py

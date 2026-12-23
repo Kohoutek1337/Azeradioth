@@ -1,5 +1,11 @@
 # Releasing (maintainer notes)
 
+Every build and every release first checks the addon's `## Interface` line against the WoW Forever
+version that Blizzard's patch servers announce for the live game (`tools/game_versions.py --check`).
+A missing live version stops the build; a missing test-realm (PTR) version only warns. Keep both in
+the TOC while a patch is on the PTR, e.g. `## Interface: 16001, 16002`. Actions > *Game versions*
+shows what's live and on test right now.
+
 1. Put the new version into `VERSION` and add a `## X.Y.Z` section at the top of `CHANGELOG.md`.
 2. Commit and push to `main`. **Build** tests the addon and the helper and packages everything (download it from the run).
 3. **Actions > Release > Run workflow**, choose *beta*, *alpha* or *release*. It builds the helper, creates the GitHub release `vX.Y.Z` with both ZIPs, the helper, checksums and provenance, and uploads `v.X.Y.Z-Azeradioth.zip` (without the .exe) to CurseForge.

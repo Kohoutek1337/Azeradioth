@@ -9,3 +9,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: python3 tools/game_versions.py --show
+      - run: python3 tools/game_versions.py --check

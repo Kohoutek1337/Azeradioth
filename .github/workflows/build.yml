@@ -17,6 +17,7 @@ jobs:
       - name: Addon tests (WoW stand-in)
         run: |
           pip install lupa
+          python3 tools/game_versions.py --check
           python3 tools/locales.py
           git diff --exit-code addon/Azeradioth/Locales.lua || (echo "::error::Locales.lua is out of date: run python3 tools/locales.py" && exit 1)
           for layout in radio chat text bar; do
