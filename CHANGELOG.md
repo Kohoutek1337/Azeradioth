@@ -1,9 +1,14 @@
 # Azeradioth Changelog
 
+## 0.5.6
+
+### Fixed
+- **"Out of date" on the live game**: 0.5.5 was marked for patch 1.60.2 only, which so far is just on the test realm (PTR); live servers still run 1.60.1. The addon now declares both (`## Interface: 16001, 16002`), so it loads normally on live and on the PTR, and the CurseForge file is tagged for both versions. Thanks to realsavvyg for the report!
+
 ## 0.5.5
 
 ### Changed
-- **Ready for WoW Forever 1.60.2** (interface 16002), so the addon no longer shows up as "out of date". Nothing else in 1.60.2 affects Azeradioth.
+- Prepared for WoW Forever 1.60.2 (interface 16002). Nothing else in 1.60.2 affects Azeradioth.
 
 ## 0.5.4
 

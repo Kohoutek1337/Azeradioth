@@ -5,8 +5,9 @@ Environment:
   CF_API_TOKEN       CurseForge API token (https://authors.curseforge.com/account/api-tokens)
   CF_PROJECT_ID      numeric project id (shown on the project page)
   CF_GAME_VERSIONS   optional: comma separated game version ids, e.g. "17053".
-                     When empty, the newest version of type CF_GAME_VERSION_TYPE is used
-                     (default 88568 = WoW Forever), so new Forever patches need no change.
+                     When empty, the versions come from the addon's TOC ("## Interface:
+                     16001, 16002" -> 1.60.1 and 1.60.2), so the file shows up for players on
+                     the live game and on the test realm. Fallback: the newest Forever version.
 Usage:
   curseforge_upload.py <zip> <version> <release|beta|alpha> <notes.md>
   curseforge_upload.py --list-versions [filter]
@@ -48,6 +49,22 @@ def newest_of_type(type_id):
     return [best["id"]]
 
 
+def toc_versions(type_id):
+    """CurseForge ids for the game versions the TOC's Interface line names."""
+    import pathlib, re
+    toc = pathlib.Path(__file__).resolve().parent.parent / "addon/Azeradioth/Azeradioth.toc"
+    m = re.search(r"^## Interface:\s*(.+)$", toc.read_text(encoding="utf-8"), re.M)
+    if not m:
+        return []
+    names = []
+    for n in (int(x) for x in re.findall(r"\d+", m.group(1))):
+        names.append(f"{n // 10000}.{(n // 100) % 100}.{n % 100}")
+    by_name = {v["name"]: v["id"] for v in fetch_versions() if v["gameVersionTypeID"] == type_id}
+    ids = [by_name[n] for n in names if n in by_name]
+    print("Using game versions", ", ".join(f"{n} (id {by_name[n]})" for n in names if n in by_name))
+    return ids
+
+
 def list_versions(flt):
     for v in fetch_versions():
         if not flt or flt.lower() in v["name"].lower():
@@ -59,8 +76,9 @@ def upload(zip_path, version, release_type, notes_path):
     if not project:
         sys.exit("CF_PROJECT_ID must be set (see README, 'CurseForge setup')")
     game_versions = [int(x) for x in os.environ.get("CF_GAME_VERSIONS", "").replace(" ", "").split(",") if x]
+    vtype = int(os.environ.get("CF_GAME_VERSION_TYPE") or FOREVER_TYPE)
     if not game_versions:
-        game_versions = newest_of_type(int(os.environ.get("CF_GAME_VERSION_TYPE") or FOREVER_TYPE))
+        game_versions = toc_versions(vtype) or newest_of_type(vtype)
     metadata = {
         "changelog": open(notes_path, encoding="utf-8").read(),
         "changelogType": "markdown",
