@@ -8,8 +8,8 @@
 """
 import pathlib, re, sys, urllib.request
 
-SUMMARY = "http://us.patch.battle.net:1119/summary"
-VERSIONS = "http://us.patch.battle.net:1119/{}/versions"
+SUMMARY = "https://us.version.battle.net/v2/summary"
+VERSIONS = "https://us.version.battle.net/v2/products/{}/versions"
 TOC = pathlib.Path(__file__).resolve().parent.parent / "addon/Azeradioth/Azeradioth.toc"
 
 def get(url):
